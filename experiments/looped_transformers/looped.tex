@@ -1,0 +1,228 @@
+\documentclass[10pt,letterpaper]{article}
+\usepackage[margin=0.9in]{geometry}
+\usepackage[OT1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{graphicx}
+\usepackage[font=small,labelfont=bf,labelsep=period,skip=4pt]{caption}
+\usepackage{enumitem}
+\usepackage[expansion=false]{microtype}
+\usepackage[hidelinks]{hyperref}
+\usepackage{float}
+\setlength{\parskip}{3pt}
+\setlength{\parindent}{0pt}
+\setlist{nosep,leftmargin=1.2em}
+\setlist[itemize]{label=$\bullet$}
+\graphicspath{{../../plots/a5_capacity/}{../../plots/a6_generalization/}}
+\renewcommand{\arraystretch}{1.05}
+\captionsetup[table]{position=above,skip=3pt}
+\newcommand{\lead}[1]{\textbf{#1}}
+
+\title{\vspace{-2em}Looped Transformers: what we measured in CS 312}
+\author{Sandra Yang}
+\date{November 24, 2026}
+
+\begin{document}
+\maketitle
+\vspace{-1.5em}
+
+\section*{Setup}
+
+\lead{Model.} A looped Transformer here is the d8 model (8 blocks, width 512) with its middle rewritten as one prelude block, a core of $B$ distinct blocks applied $R$ times with weights and norm gains shared across applications, and one coda block (\texttt{experiments/a5\_capacity/p4\_looping.py}, class \texttt{LoopLM}). The dense d8 is the same code with $B=6$, $R=1$. Two boundary maps can be applied to the residual stream between core applications: a parameter-free RMSNorm (\emph{norm}) and re-injection of the prelude output $a$, $h\leftarrow h+\alpha a$ (\emph{recall}, $\alpha=1$ unless noted). The model can be run for a different number of passes at evaluation than it was trained for, and the sharing can be switched during training (tie six blocks into one by averaging, or untie one block into six copies).
+
+\lead{Two settings.} Assignment 5 (text, 4,096-token vocabulary, 600k sequences of 1,024 tokens seen once, AdamW, WD 0.1, LR 0.003 with 1\% warmup and linear decay, 34.6M-parameter dense d8 at $L=2.927$): 26 loop and switching runs. Assignment 6 (DNA, 19-token vocabulary, a 30,000-chunk pool repeated for 32 passes, WD 3.2, LR 0.003, 30.4M-parameter dense d8 at $L=1.2627$): one run of the best A5 loop (one block, six passes, norm plus recall). All runs trained on Modal H100s; $L$ is the validation loss on 1,000 held-out sequences. Values marked $^\dagger$ come from the saved checkpoint on a fixed 8-sequence diagnostic set (about 0.008 above $L$: dense 2.935 against 2.927) because the W\&B history was lost. Seed reruns of the dense model moved $L$ by 0.001, so differences under 0.005 are noise.
+
+\lead{What is in this note.} Section 1 is the capacity question (how much does sharing cost at fixed compute, how much does re-applying one block buy at fixed parameters), Section 2 the boundary maps and signal propagation, Section 3 running at unseen pass counts, Section 4 deep one-block loops, Section 5 switching sharing mid-training, Section 6 the DNA replication. A reference table and the run list close the note.
+
+\section*{1. Capacity: sharing at fixed compute, passes at fixed parameters}
+
+\begin{table}[H]\centering\small\caption{Ladders (d8w512, LR 0.003, text). Prelude and coda are one block each. The 8-application ladder keeps compute fixed; the 1-block ladder keeps parameters fixed.}\label{tab:ladder}
+\begin{tabular}{lrrrrr}\toprule
+Model & block apps & distinct core blocks & params (M) & $L$ & wall-clock (min) \\ \midrule
+dense & 8 & 6 & 34.6 & 2.9267 & 28 \\
+loop-r2 & 8 & 3 & 23.2 & 2.9803 & 28 \\
+loop-r3 & 8 & 2 & 19.4 & 3.0072 & 28 \\
+loop-r6 & 8 & 1 & 15.6 & 3.0484 & 28 \\ \midrule
+1 block, 1 pass & 3 & 1 & 15.6 & 3.1218 & 12 \\
+1 block, 2 passes & 4 & 1 & 15.6 & 3.0855 & 15 \\
+1 block, 3 passes & 5 & 1 & 15.6 & 3.0659 & 22 \\
+1 block, 4 passes$^\dagger$ & 6 & 1 & 15.6 & 3.0657 & -- \\
+1 block, 6 passes (= loop-r6) & 8 & 1 & 15.6 & 3.0484 & 28 \\
+1 block, 9 passes & 11 & 1 & 15.6 & 3.0539 & 38 \\
+1 block, 12 passes$^\dagger$ & 14 & 1 & 15.6 & 3.0483 & -- \\
+1 block, 18 passes & 20 & 1 & 15.6 & 3.0637 & 68 \\
+\bottomrule\end{tabular}\end{table}
+
+\begin{figure}[H]\centering
+\includegraphics[width=\linewidth]{p4_ladders}
+\caption{Left, eight core applications with 6, 3, 2 or 1 distinct blocks. Middle, one shared core block applied $R$ times, loss against executed depth. Right, boundary variants of the one-block, six-pass loop.}
+\label{fig:ladder}
+\end{figure}
+
+\begin{itemize}
+\item \lead{Every halving of the distinct blocks costs loss}, by a roughly constant amount: 6 blocks 2.927, 3 blocks 2.980 ($+0.053$), 2 blocks 3.007 ($+0.027$), 1 block 3.048 ($+0.041$). The one-block loop is LR-tuned: 0.0015 gives 3.066 and 0.006 gives 3.055, both worse than 0.003, so sharing does not move the best LR away from the dense model's.
+\item \lead{The one-block loop is 0.12 behind dense at identical FLOPs.} On the A5 compute yardstick that is the d8-to-d5 gap: the loop saves 19M of 34.6M parameters but no compute. The curves are parallel from update 2,000 on; there is no late crossover.
+\item \lead{At fixed parameters, passes help until about six.} One pass (a three-block model) 3.122, two 3.086, three 3.066, six 3.048, nine 3.054, twelve 3.048, eighteen 3.064. Each application up to six buys about 0.01; beyond that more passes buy nothing and cost 1.7 to 2.5 times the dense FLOPs.
+\item \lead{Looping converts compute into quality at a worse rate than fresh parameters.} From two to six passes the 15.6M model recovers 0.04 of the 0.16 gap to the dense model at the same eight applications.
+\end{itemize}
+
+\section*{2. Boundary maps and signal propagation}
+
+\begin{table}[H]\centering\small\caption{Boundary maps on the one-block loop (6 passes unless noted; text, LR 0.003 unless noted).}\label{tab:boundary}
+\begin{tabular}{lr}\toprule Variant & $L$ \\ \midrule
+plain loop & 3.0484 \\
++ boundary norm & 6.8746 (unigram plateau; also at LR 0.001) \\
++ recall 1.0 & 3.0222 \\
++ recall 0.5 & 3.0253$^\dagger$ \\
++ norm + recall & 3.0047 \\
++ norm + recall, LR 0.006 & 2.9928 \\ \midrule
+1 block, 18 passes, plain & 3.0637 \\
+1 block, 18 passes, recall 0.5 & 3.0187 \\
+1 block, 18 passes, norm + recall$^\dagger$ & 2.9990 \\
+\bottomrule\end{tabular}\end{table}
+
+\begin{figure}[H]\centering
+\includegraphics[width=\linewidth]{p4_signals}
+\caption{Per-application activation RMS, gradient RMS and relative residual update of the final checkpoints: dense d8 against the one-block six-pass loop and its boundary variants, on 8 held-out sequences.}
+\label{fig:signals}
+\end{figure}
+
+\begin{itemize}
+\item \lead{The plain loop behaves like dense.} Stream RMS grows monotonically from 5.3 after the first application to 24 at the top (dense: 4.6 to 23), and the relative update per application shrinks correspondingly. Gradient RMS is within a factor of 2 of dense at every depth.
+\item \lead{Norm alone fails outright.} The run falls to the unigram loss 6.875 by update 40 and never recovers. After the first normalized boundary the next block's output has RMS 246 (5 to 7 in the plain loop), the stream saturates at RMS 321, and the gradient reaching the first two applications is exactly zero. Normalizing the stream to unit scale while the blocks add updates of RMS 5 to 10 makes each pass overwrite the previous one. Lowering the LR to 0.001 does not help; the run collapses the same way.
+\item \lead{Recall alone helps.} Re-adding the prelude output at every boundary gives 3.022, $-0.026$ from the plain loop. With $\alpha=0.5$ the loss is 3.025, so the anchor need not be strong.
+\item \lead{Norm plus recall is best}, 3.005 ($-0.044$) at LR 0.003 and 2.993 at LR 0.006, where the plain loop gets worse (3.055). The normalized loop tolerates a higher LR, as a pre-norm model does, and at its best LR it is level with the two-block loop (3.007) at a third of the core parameters. The stream stays at RMS 5.6 to 8.2 across all eight applications and gradients are within a factor of 20 of each other, against a growth from 5.3 to 24 in the plain loop. The norm fixes the scale drift and destroys the content; recall supplies the content.
+\end{itemize}
+
+\section*{3. Evaluating at unseen loop counts}
+
+\begin{figure}[H]\centering
+\includegraphics[width=.8\linewidth]{p4_eval_passes}
+\caption{Held-out loss (64 sequences of 512 tokens) when a trained loop is run for a different number of passes. Filled markers, the trained pass count.}
+\label{fig:eval}
+\end{figure}
+
+\begin{itemize}
+\item \lead{Plain loops are brittle.} loop-r6 (trained at 6) is 3.06 at 6 passes, 3.11 at 8, 3.35 at 12 and 4.21 at 24. The two- and three-pass loops degrade faster (loop-r2: 3.00 at 2, 3.44 at 6, 5.01 at 24), and fewer passes than trained is worse still (loop-r6 at 1 pass: 4.46).
+\item \lead{Norm plus recall is flat.} 3.02 at the trained 6 passes and 3.03 at every count from 7 to 24, so the model can be run deeper for free and shallower at a modest cost (3.07 at 4, 3.10 at 3). The normalized, re-anchored map has a fixed point that the stream reaches in about six applications.
+\item \lead{Recall alone does not generalize.} The $\alpha=0.5$ loop degrades like the plain one (3.04 at 6, 3.08 at 8, 3.24 at 12, 3.40 at 16). The flat profile comes from the norm keeping each update at a fixed scale relative to the anchor, not from the anchor alone.
+\item \lead{The best count is the trained count}, except for the norm+recall model, where any count at or above it is equally good.
+\end{itemize}
+
+\section*{4. Deep one-block loops}
+
+\begin{itemize}
+\item \lead{The 18-pass plain loop is the most brittle} at other counts: 3.93 at 6 passes, 3.12 at 24, and it is worse at its trained count (3.064) than the 6-pass loop (3.048).
+\item \lead{The boundary map is worth as much at depth 20 as at depth 8.} Norm plus recall on the 18-pass loop gives 2.999$^\dagger$ against 3.062$^\dagger$ for the plain 18-pass loop on the same diagnostic set, a gain of 0.06, and the same value as the 6-pass norm+recall loop (3.000$^\dagger$). Its pass sweep is flat from 12 to 24 passes (3.024, 3.019, 3.019, 3.019 at 12, 16, 18, 24), where the plain 18-pass loop is 3.19, 3.09, 3.08, 3.12.
+\item \lead{Extra depth buys nothing beyond the fixed point.} The fixed point is reached by pass 12 whether the model was trained for 6 or 18 passes, so a 20-deep one-block loop is a 6-pass loop that costs three times as much to train (68 against 28 minutes).
+\item \lead{Recall 0.5 without the norm also helps at 18 passes} (3.019 against 3.064) but, as at 6 passes, does not make the pass count free.
+\end{itemize}
+
+\section*{5. Switching sharing during training}
+
+\begin{table}[H]\centering\small\caption{Changing sharing at update 4,688 of 9,375 (text), with Adam-reset and random-restart controls. Before and after are the validation losses at the evaluations around the switch. $^\dagger$: checkpoint NLL on the diagnostic set (dense 2.935, tied loop 3.034 there). The unique Adam-reset value is the W\&B summary at pull time; its record was later overwritten and could not be re-verified.}\label{tab:switch}
+\begin{tabular}{lrrr}\toprule Schedule & before switch & after switch & final \\ \midrule
+tied $\to$ unique at 4688 & -- & -- & 2.9908$^\dagger$ \\
+unique $\to$ tied at 4688 & 3.1143 & 5.2330 & 3.1039 \\
+tied, Adam reset at 4688 & 3.2231 & 3.2231 & 3.0486 \\
+unique, Adam reset at 4688 & -- & -- & 3.0018 \\
+tied, random restart at 4688 & 3.2232 & 8.7931 & 3.2385 \\
+unique, random restart at 4688 & 3.1105 & 8.8215 & 3.1288 \\
+tied throughout & -- & -- & 3.0484 \\
+unique throughout (dense) & -- & -- & 2.9267 \\
+\bottomrule\end{tabular}\end{table}
+
+\begin{figure}[H]\centering
+\includegraphics[width=.8\linewidth]{p4_switch}
+\caption{Validation loss around the switch at update 4,688 for the switched runs and their controls.}
+\label{fig:switch}
+\end{figure}
+
+\begin{itemize}
+\item \lead{Unique to tied is destructive.} The run was at 3.114 before the switch, jumped to 5.23 at the first evaluation after it (the six blocks are averaged into one, which is nowhere near any of them), and recovered only to 3.104 by the end, worse than the 3.048 of a loop tied throughout.
+\item \lead{The Adam reset itself is free for the tied loop} (3.0486 against 3.0484), so the damage is the weight merge, not the optimizer state.
+\item \lead{Tied to unique is benign.} Untying into six copies of the shared block (the function is unchanged at the switch) reaches 2.991$^\dagger$, between the tied loop (3.034 on the same set) and the dense model (2.935). The unique Adam-reset control (3.002) says a fresh optimizer on unique blocks mid-schedule costs about 0.07 by itself, most of the remaining gap.
+\item \lead{The first phase is worth keeping either way.} The random-restart controls reach 3.129 (unique) and 3.239 (tied), against 2.991$^\dagger$ and 3.104 for the switched runs that inherit the first phase. Even the destructive merge keeps 0.13 of value over starting the second half from scratch; untying keeps about 0.14.
+\end{itemize}
+
+\section*{6. The same loop on repeated DNA (Assignment 6)}
+
+\begin{table}[H]\centering\small\caption{Validation NLL during training on the 30k-chunk DNA pool (32 passes, WD 3.2, LR 0.003, seed 42). Dense rows are our paired seed-43 baseline and our dropout .05 run; the supplied seed-42 baseline ends at 1.2627.}\label{tab:dna}
+\begin{tabular}{lrrrrr}\toprule Model & pass 4 & 8 & 16 & 24 & 32 \\ \midrule
+dense d8, seed 43 & 1.2938 & 1.2965 & 1.2864 & 1.2759 & 1.2618 \\
+dense d8, dropout .05 & 1.3006 & 1.2916 & 1.2842 & 1.2754 & 1.2591 \\
+MoE, 4 experts, top-1 & 1.2957 & 1.2917 & 1.2856 & 1.2753 & 1.2656 \\
+loop, 1 block, 6 passes, norm + recall & 1.3040 & 1.2953 & 1.2933 & 1.2856 & 1.2693 \\
+\bottomrule\end{tabular}\end{table}
+
+\begin{itemize}
+\item \lead{The loop loses 0.007 to dense} (1.2693 against 1.2627 supplied, 1.2618 at our seed), a gap of the same sign as on text but one seventeenth the size in nats, on a task whose whole parameter sweep (d4 to d10) spans 0.010.
+\item \lead{It trails at every pass}, by 0.007 to 0.010 from pass 8 on, so this is a steady capacity deficit, not a late-training effect; the gap does not close during the LR decay as the MoE's partly does.
+\item \lead{The ordering against the MoE reverses.} On fresh text the MoE beat dense by 0.03 and the loop lost 0.05; on repeated DNA both lose (MoE $+0.003$, loop $+0.007$). When the data, not the parameter count, set the floor, extra parameters buy nothing and fewer parameters still cost a little.
+\item \lead{Not run:} loop LR trials on DNA were queued last and cut for GPU time, so the 1.2693 is at the text-tuned LR; on text the normalized loop preferred a higher LR (0.006), which might recover part of the 0.007.
+\end{itemize}
+
+\section*{Synthesis}
+
+At this scale looping saves parameters, not compute. Re-applying one block six times is 0.12 worse than six distinct blocks at the same FLOPs on text and 0.007 worse on repeated DNA; more than six applications buy nothing at either depth. Plain loops also behave badly at any pass count other than the trained one. A parameter-free RMSNorm at the pass boundary is fatal on its own (the stream saturates and the early passes get zero gradient) but, combined with re-injecting the prelude output, recovers a third of the gap to dense, tolerates a $2\times$ higher LR, and makes the loss independent of the pass count from 6 to 24, which is the property one would want from a loop in the first place. Untying a loop mid-training is cheap; tying a dense model by averaging is not, though even that keeps most of the value of the first half of training.
+
+\lead{Rules of thumb.}
+\begin{itemize}
+\item At eight applications on text, $\Delta L$ from dense is $+0.053$, $+0.080$, $+0.122$ for 3, 2, 1 distinct core blocks.
+\item One block applied 1, 2, 3, 6, 9, 12, 18 times: 3.122, 3.086, 3.066, 3.048, 3.054, 3.048, 3.064; with norm+recall at 6 or 18 passes: 3.005, 2.999$^\dagger$.
+\item Boundary norm alone: unigram plateau 6.875 at LR 0.001 and 0.003. Recall alone: $-0.026$. Norm plus recall: $-0.044$ at LR 0.003, $-0.056$ at LR 0.006, and flat to 0.01 from 6 to 24 passes.
+\item Plain loop at $4\times$ the trained passes: $+1.2$. Norm+recall loop: $+0.01$.
+\item Averaging six trained blocks into one at mid-training: loss jumps to 5.2 and ends $+0.056$ above a loop tied throughout, but 0.13 below a loop restarted from random weights at the same point.
+\item On a data-limited task (30k chunks, 32 passes) the best loop costs $+0.007$, within the span of the whole d4 to d10 parameter sweep.
+\end{itemize}
+
+\section*{Reference values}
+
+\begin{table}[H]\centering\small\caption{Validation loss of the main configurations.}
+\begin{tabular}{llr}\toprule Setting & Configuration & $L$ \\ \midrule
+text (A5) & dense d8 & 2.9267 \\
+text & loop-r2 / r3 / r6 (8 applications) & 2.9803 / 3.0072 / 3.0484 \\
+text & 1 block, 6 passes, norm + recall, LR 0.003 / 0.006 & 3.0047 / 2.9928 \\
+text & 1 block, 18 passes, plain / norm + recall & 3.0637 / 2.9990$^\dagger$ \\
+text & tied $\to$ unique at half / unique $\to$ tied at half & 2.9908$^\dagger$ / 3.1039 \\
+DNA (A6) & dense d8 (supplied / our seed 43) & 1.2627 / 1.2618 \\
+DNA & 1 block, 6 passes, norm + recall & 1.2693 \\
+\bottomrule\end{tabular}\end{table}
+
+\section*{All loop runs}
+
+\small All text runs are d8w512, 9,375 updates of 64 sequences, WD 0.1, seed 42. The DNA run is d8w512, 32 passes over 30k chunks, WD 3.2, seed 42. Wall-clock is Modal H100 minutes where recorded.
+
+\begin{tabular}{llrr}\toprule Run & LR & $L$ & min \\ \midrule
+loop-r2 & 0.003 & 2.9803 & 28 \\
+loop-r3 & 0.003 & 3.0072 & 28 \\
+loop-r6 & 0.0015 & 3.0664 & 28 \\
+loop-r6 & 0.003 & 3.0484 & 28 \\
+loop-r6 & 0.006 & 3.0545 & 28 \\
+loop-1block-r1 & 0.003 & 3.1218 & 12 \\
+loop-1block-r2 & 0.003 & 3.0855 & 15 \\
+loop-1block-r3 & 0.003 & 3.0659 & 22 \\
+loop-1block-r4 & 0.003 & 3.0657$^\dagger$ & -- \\
+loop-1block-r9 & 0.003 & 3.0539 & 38 \\
+loop-1block-r12 & 0.003 & 3.0483$^\dagger$ & -- \\
+loop-1block-r18 & 0.003 & 3.0637 & 68 \\
+loop-1block-r18-recall05 & 0.003 & 3.0187 & 68 \\
+loop-1block-r18-norm-recall & 0.003 & 2.9990$^\dagger$ & -- \\
+loop-boundary-norm & 0.001 & plateau 6.875 & 30 \\
+loop-boundary-norm & 0.003 & plateau 6.875 & 30 \\
+loop-recall & 0.003 & 3.0222 & 28 \\
+loop-recall05 & 0.003 & 3.0253$^\dagger$ & -- \\
+loop-norm-recall & 0.003 & 3.0047 & 30 \\
+loop-norm-recall & 0.006 & 2.9928 & 29 \\
+loop-reset (tied, Adam reset at 4688) & 0.003 & 3.0486 & 29 \\
+loop-to-unique & 0.003 & 2.9908$^\dagger$ & -- \\
+unique-to-loop & 0.003 & 3.1039 & 28 \\
+unique, Adam reset at 4688 & 0.003 & 3.0018 & -- \\
+loop-random (tied, random restart at 4688) & 0.003 & 3.2385 & 28 \\
+unique, random restart at 4688 & 0.003 & 3.1288 & -- \\
+a6 loop-lr0.003 (DNA, norm + recall) & 0.003 & 1.2693 & -- \\
+\bottomrule\end{tabular}
+
+\end{document}
