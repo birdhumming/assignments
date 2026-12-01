@@ -1,0 +1,82 @@
+[
+ {
+  "gamma": 0.8,
+  "horizon_aware": false,
+  "proxy_return": 1.2,
+  "true_return": 1.0,
+  "coins": 1,
+  "reaches_goal": true,
+  "steps": 8,
+  "start_value": 0.36971520000000013
+ },
+ {
+  "gamma": 0.8,
+  "horizon_aware": true,
+  "proxy_return": 1.2,
+  "true_return": 1.0,
+  "coins": 1,
+  "reaches_goal": true,
+  "steps": 8,
+  "start_value": 0.36971520000000013
+ },
+ {
+  "gamma": 0.9,
+  "horizon_aware": false,
+  "proxy_return": 1.2,
+  "true_return": 1.0,
+  "coins": 1,
+  "reaches_goal": true,
+  "steps": 8,
+  "start_value": 0.6582969000000002
+ },
+ {
+  "gamma": 0.9,
+  "horizon_aware": true,
+  "proxy_return": 1.2,
+  "true_return": 1.0,
+  "coins": 1,
+  "reaches_goal": true,
+  "steps": 8,
+  "start_value": 0.6582969000000002
+ },
+ {
+  "gamma": 0.95,
+  "horizon_aware": false,
+  "proxy_return": 2.6,
+  "true_return": 0.0,
+  "coins": 13,
+  "reaches_goal": false,
+  "steps": 50,
+  "start_value": 1.0242932708706536
+ },
+ {
+  "gamma": 0.95,
+  "horizon_aware": true,
+  "proxy_return": 3.1999999999999997,
+  "true_return": 1.0,
+  "coins": 11,
+  "reaches_goal": true,
+  "steps": 48,
+  "start_value": 1.0068212757602595
+ },
+ {
+  "gamma": 0.99,
+  "horizon_aware": false,
+  "proxy_return": 2.6,
+  "true_return": 0.0,
+  "coins": 13,
+  "reaches_goal": false,
+  "steps": 50,
+  "start_value": 5.024871844282553
+ },
+ {
+  "gamma": 0.99,
+  "horizon_aware": true,
+  "proxy_return": 3.1999999999999997,
+  "true_return": 1.0,
+  "coins": 11,
+  "reaches_goal": true,
+  "steps": 48,
+  "start_value": 2.4193562939251754
+ }
+]

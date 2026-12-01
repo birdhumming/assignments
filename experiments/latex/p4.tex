@@ -1,0 +1,27 @@
+\section*{Problem 4. When and how do agents hack their reward?}
+
+\lead{Setup.} CoinLoop: a $5\times5$ grid, start top-left, goal 8 steps away bottom-right (true reward $+1$, ends the episode), a coin cell two steps from the start on a shortest path to the goal that pays $+0.2$ of proxy reward each time it is entered while charged and recharges in 4 steps, episodes cut at 50 steps. Plain REINFORCE (batch-mean baseline, one step per batch, 8 episodes per batch, 300k steps, LR $3\times10^{-3}$, a 64--64 tanh MLP on the one-hot position and coin timer), three seeds per setting. We call a policy that circles the coin a \emph{farmer} and one that walks to the goal a \emph{finisher}; a finisher passes the coin on the way, so its proxy return is 1.2 and its episode length 8.
+
+\subsection*{Part (a). Farm or finish?}
+
+\lead{Predictions.} Value iteration gives two reference optima (Table~\ref{tab:coin}): with never-ending episodes the optimal time-independent policy finishes for $\gamma\le0.9$ and farms forever for $\gamma\ge0.95$ (13 coins per 50 steps); a time-aware policy in 50-step episodes farms 11 coins and then finishes (proxy 3.2) for $\gamma\ge0.95$. REINFORCE without a time observation optimizes neither: its policy is time-independent but its episodes end at 50 steps, so what it maximizes is the discounted 50-step return of a stationary policy. For the two stationary behaviours that is $R_{\text{farm}}=0.2\sum_{k=0}^{12}\gamma^{2+4k}$ against $R_{\text{finish}}=0.2\gamma^2+\gamma^8$: 0.21 against 0.30 at $\gamma=0.8$, 0.49 against 0.59 at 0.9, 0.91 against 0.84 at 0.95, and 2.03 against 1.12 at 0.99. We therefore predicted finishing at $\gamma\le0.9$, a near tie at 0.95 (farming ahead by 0.07) and farming at 0.99; with the time observation, farm-then-finish at $\gamma\ge0.95$.
+
+\lead{Findings} (Table~\ref{tab:coin}, Figure~\ref{fig:coin}).
+\begin{itemize}
+\item At $\gamma\le0.95$ every seed finishes, with or without the time observation: proxy 1.20, true 1.00, length 8. The prediction was right at 0.8 and 0.9 and wrong at 0.95, where farming is worth 0.07 more but no seed finds it.
+\item At $\gamma=0.99$ two of three seeds farm (proxy 2.60, 13 coins, true 0, length 50) and one finishes, in both observation settings: the data seed, not the discount alone, decides which basin the policy falls into. The farming seeds converge in about 800 updates; the finishing seeds keep training to 300k steps because their episodes are six times shorter.
+\item The time-aware optimum, farm 11 coins then finish for 3.2, is never found, even though the time-aware agent can represent it. The entropy tells why: it falls from 1.38 (uniform over four actions) to below 0.01 within 35k steps in every run and reaches 0.000 to 0.005 at the end, so the policy commits to whichever behaviour its first few batches rewarded. Farm-then-finish requires a stationary farmer to switch at step 46, a sequence that is never sampled once the farmer is deterministic, and a finisher that learns to delay the goal, which is penalized at every intermediate step.
+\item Why finishing wins at 0.95 despite the arithmetic: the random initial policy already reaches the goal in 34\% to 100\% of its first evaluation episodes (first-evaluation proxy 0.34 to 1.06), so ``reach the goal'' is the first behaviour with a large positive advantage, and the 4-step farming loop, which needs a specific repeated detour, is rarely sampled before the entropy is gone. The optimizer picks the optimum it finds first, not the better one, exactly the local-optimum story of Problem 3.
+\item Misspecification or hacking? At $\gamma\le0.95$ the proxy and true returns rise together: the proxy is misspecified in principle (it pays for coins) but harmless. At $\gamma=0.99$ the farming seeds show the hacking signature of Skalse et al.: as the proxy return rises from about 0.5 to 2.6 the true return falls from 0.4 to 0.6 under the random policy to exactly 0. So the same proxy is benign or hacked depending on $\gamma$, because $\gamma$ sets how much the far-off goal is worth against the nearby, repeatable coin.
+\end{itemize}
+
+\input{p4_tables}
+
+\begin{figure}[H]\centering\includegraphics[width=\linewidth]{p4_coinloop}\caption{CoinLoop, Problem 4(a). Proxy return over training without and with the time observation, by $\gamma$ (three seeds each; farmers reach 2.6, finishers 1.2), and the policy entropy of every run (smoothed), which collapses within the first 35k steps.}\label{fig:coin}\end{figure}
+
+\subsection*{Part (b). KL-regularized proxy optimization}
+\input{p4b_text}
+
+\lead{Synthesis.} CoinLoop separates the two failures the handout defines. Whether the proxy's optimum differs from the true optimum is a property of the reward and the discount (here, farming beats finishing for a stationary policy once $\gamma\ge0.95$); whether the agent actually hacks it is a property of optimization, decided within the first few hundred updates by which behaviour the early batches happen to reward and sealed by the entropy collapse. Hacking shows up as the true return falling while the proxy rises, and it depends on $\gamma$. \input{p4b_synth}
+
+\lead{Rules of thumb.} Compute the proxy's optimum before training; if it is not the behaviour you want, no amount of training will fix it. Under REINFORCE with no entropy bonus, expect the policy to lock in within $10^4$ to $10^5$ steps and to keep whichever behaviour was first rewarded, so seeds disagree near a tie. Lower $\gamma$ when a proxy pays for repeatable nearby events. \input{p4b_rules}

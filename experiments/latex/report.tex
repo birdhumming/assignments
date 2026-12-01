@@ -1,0 +1,55 @@
+\documentclass[10pt,letterpaper]{article}
+\usepackage[margin=0.9in]{geometry}
+\usepackage[OT1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{graphicx}
+\usepackage[font=small,labelfont=bf,labelsep=period,skip=4pt]{caption}
+\usepackage{enumitem}
+\usepackage[expansion=false]{microtype}
+\usepackage[hidelinks]{hyperref}
+\usepackage{float}
+\usepackage{longtable}
+\setlength{\parskip}{3pt}
+\setlength{\parindent}{0pt}
+\setlist{nosep,leftmargin=1.2em}
+\setlist[itemize]{label=$\bullet$}
+\graphicspath{{../../plots/}}
+\renewcommand{\arraystretch}{1.05}
+\captionsetup[table]{position=above,skip=3pt}
+\newcommand{\lead}[1]{\textbf{#1}}
+
+\title{\vspace{-2em}CS 312 Assignment 7 writeup}
+\author{Sandra Yang}
+\date{December 3, 2026}
+
+\begin{document}
+\maketitle
+\vspace{-1.5em}
+
+\section*{Setup}
+
+\lead{Task and agent.} Problems 1 to 3 train Gymnasium's MuJoCo Humanoid-v5 with the starter's default agent (\texttt{PGConfig} in \texttt{reinforce.py}): a PPO-style policy gradient with GAE($\gamma=0.99$, $\lambda=0.95$) advantages from a 256--256 tanh value network, standardized within each batch of 32 complete episodes, 10 passes of 32 minibatch steps per batch with a clipped ratio ($\epsilon=0.2$), gradient-norm clipping at 0.5, AdamW at $\eta=3\times10^{-5}$ and no weight decay, a one-block residual MLP policy of width 64 (GELU) with a learned state-independent log standard deviation starting at $-0.5$, running observation normalization and rewards scaled by 0.1 for training. Every run uses 5M environment steps unless stated, and evaluates 8 episodes every 250k steps. The agent trains on the \emph{proxy} reward (Gymnasium's: $1.25\times$ forward velocity $+5$ per step upright $-$ control and contact costs); the \emph{true} reward is the forward velocity alone, logged but never trained on. We report proxy return $R$, forward progress $F$ (the true return) and episode length $T$, each as the mean of the last three evaluations (``final'') and as the mean over all evaluations (``mean over training'', a sample-efficiency measure). Problem 4 uses CoinLoop, a $5\times5$ gridworld with plain REINFORCE, described there.
+
+\lead{Noise and seeds.} RL is noisy. Every comparison we draw a conclusion from uses three seeds (seed sets the initialization and the environment); where GPU or CPU time forced two seeds we say so, and we show the spread across seeds in the tables as mean $\pm$ half-range. Collapsed and diverged runs are kept and marked. Three seeds of the default agent give $F$ of \input{baseline_spread} so we treat differences in $F$ smaller than about \input{baseline_noise} as noise.
+
+\lead{Tuning.} Every variant has its own learning-rate search over $\{10^{-5}, 3\times10^{-5}, 10^{-4}\}$, extended when the best value was at an end; model sizes use \texttt{fair()} (zero-initialized residual blocks, the KL-targeted adaptive learning rate starting at $2\times10^{-5}(64/W)^{1/2}$, optionally a value network as wide as the policy).
+
+\lead{What we ran.} \input{what_we_ran}
+
+\lead{Code.} \texttt{birdhumming/rl-alchemy}: the prioritized queue in \texttt{experiments/queue.py}, the analysis in \texttt{experiments/a7\_analysis.py}, the figures in \texttt{plots/}, and this report in \texttt{experiments/latex/}.
+
+\input{p4}
+\input{p1}
+\input{p2}
+\input{p3}
+
+\section*{Reference values}
+\input{ref_table}
+
+\section*{All runs}
+\input{runs_table}
+
+\end{document}

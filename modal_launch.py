@@ -20,7 +20,7 @@ VOLUME_NAME = config_str("CONFIG_MODAL_VOLUME_NAME", "MODAL_VOLUME_NAME", defaul
 WANDB_SECRET = config_str("CONFIG_MODAL_WANDB_SECRET", default="dl-alchemy-wandb")
 REMOTE_REPO = PurePosixPath("/root/rl-alchemy")
 REMOTE_RUNS = PurePosixPath("/root/runs")
-IGNORED = {".git", ".venv", "__pycache__", "runs", "plots", "results", "wandb", "handout", "staff", "renders"}
+IGNORED = {".git", ".venv", "__pycache__", "runs", "plots", "results", "wandb", "handout", "staff", "renders", "latex"}
 
 image = (
     modal.Image.debian_slim(python_version="3.11")
