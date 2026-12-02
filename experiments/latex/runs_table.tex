@@ -4,10 +4,10 @@
 \texttt{p1-ema-s0} & 6213 & 1464 & 968 & finished \\
 \texttt{p1-ema-s1} & 6119 & 1434 & 954 & finished \\
 \texttt{p1-ema-s2} & 5888 & 1459 & 905 & finished \\
-\texttt{p1-fork1000000-d0} & 2776 & 290 & 529 & running (0.6M) \\
-\texttt{p1-fork1000000-d1} & 2859 & 327 & 537 & running (0.6M) \\
-\texttt{p1-fork2500000-d0} & 5527 & 918 & 961 & running (0.7M) \\
-\texttt{p1-fork2500000-d1} & 5251 & 888 & 910 & running (0.7M) \\
+\texttt{p1-fork1000000-d0} & 5131 & 1153 & 815 & finished \\
+\texttt{p1-fork1000000-d1} & 5429 & 1247 & 854 & finished \\
+\texttt{p1-fork2500000-d0} & 5625 & 1225 & 903 & finished \\
+\texttt{p1-fork2500000-d1} & 6231 & 1356 & 1000 & finished \\
 \texttt{p1-lr0.0001-b128-s0} & 5653 & 1225 & 907 & finished \\
 \texttt{p1-lr0.0001-b128-s1} & 5929 & 1314 & 937 & finished \\
 \texttt{p1-lr0.0001-b128-s2} & 6077 & 1387 & 955 & finished \\
@@ -118,6 +118,8 @@
 \texttt{p2-corr-is-lag4-lr3e-05-s1} & 2956 & 265 & 572 & finished \\
 \texttt{p2-corr-none-lag4-lr0.0001-s0} & 977 & 39 & 203 & finished \\
 \texttt{p2-corr-none-lag4-lr0.0001-s1} & 712 & 50 & 144 & finished \\
+\texttt{p2-corr-none-lag4-lr0.0003-s0} & 703 & 22 & 148 & finished \\
+\texttt{p2-corr-none-lag4-lr0.0003-s1} & 849 & 36 & 178 & finished \\
 \texttt{p2-corr-none-lag4-lr1e-05-s0} & 816 & 29 & 169 & finished \\
 \texttt{p2-corr-none-lag4-lr1e-05-s1} & 732 & 47 & 148 & finished \\
 \texttt{p2-corr-none-lag4-lr3e-05-s0} & 570 & 25 & 119 & finished \\
@@ -130,18 +132,32 @@
 \texttt{p2-corr-ppo-full-lag4-lr3e-05-s1} & 4546 & 781 & 783 & finished \\
 \texttt{p2-corr-ppo-lag4-lr0.0001-s0} & 1876 & 200 & 354 & finished \\
 \texttt{p2-corr-ppo-lag4-lr0.0001-s1} & 2343 & 356 & 417 & finished \\
+\texttt{p2-corr-ppo-lag4-lr0.0003-s0} & 1860 & 214 & 349 & finished \\
+\texttt{p2-corr-ppo-lag4-lr0.0003-s1} & 1341 & 227 & 234 & finished \\
 \texttt{p2-corr-ppo-lag4-lr1e-05-s0} & 595 & 33 & 121 & finished \\
 \texttt{p2-corr-ppo-lag4-lr1e-05-s1} & 629 & 29 & 129 & finished \\
 \texttt{p2-corr-ppo-lag4-lr3e-05-s0} & 2230 & 215 & 427 & finished \\
 \texttt{p2-corr-ppo-lag4-lr3e-05-s1} & 1315 & 120 & 254 & finished \\
-\texttt{p2-lag-is-lag0-s0} & 397 & 11 & 84 & running (0.8M) \\
-\texttt{p2-lag-is-lag0-s1} & 310 & 12 & 65 & running (0.7M) \\
-\texttt{p2-lag-is-lag16-s0} & 267 & 1 & 58 & running (0.7M) \\
-\texttt{p2-lag-is-lag16-s1} & 317 & 9 & 67 & running (0.7M) \\
-\texttt{p2-lag-none-lag0-s0} & 138 & 2 & 31 & running (0.7M) \\
-\texttt{p2-lag-none-lag0-s1} & 364 & 10 & 76 & running (0.8M) \\
-\texttt{p2-lag-none-lag16-s0} & 207 & 15 & 43 & running (0.7M) \\
-\texttt{p2-lag-none-lag16-s1} & 263 & 27 & 52 & running (0.7M) \\
+\texttt{p2-lag-is-clip2-lag0-s0} & 3571 & 433 & 664 & finished \\
+\texttt{p2-lag-is-clip2-lag0-s1} & 1892 & 131 & 373 & finished \\
+\texttt{p2-lag-is-clip2-lag16-s0} & 885 & 80 & 171 & finished \\
+\texttt{p2-lag-is-clip2-lag16-s1} & 991 & 72 & 196 & finished \\
+\texttt{p2-lag-is-lag0-s0} & 601 & 25 & 124 & running (1.9M) \\
+\texttt{p2-lag-is-lag0-s1} & 3697 & 230 & 740 & finished \\
+\texttt{p2-lag-is-lag16-s0} & 805 & 29 & 167 & finished \\
+\texttt{p2-lag-is-lag16-s1} & 760 & 33 & 156 & finished \\
+\texttt{p2-lag-none-lag0-s0} & 272 & -8 & 64 & finished \\
+\texttt{p2-lag-none-lag0-s1} & 442 & 28 & 91 & finished \\
+\texttt{p2-lag-none-lag16-s0} & 86 & 2 & 19 & finished \\
+\texttt{p2-lag-none-lag16-s1} & 681 & 74 & 131 & finished \\
+\texttt{p2-lag-ppo-full-lag0-s0} & 6249 & 1461 & 977 & finished \\
+\texttt{p2-lag-ppo-full-lag0-s1} & 5198 & 1204 & 814 & finished \\
+\texttt{p2-lag-ppo-full-lag16-s0} & 2638 & 336 & 485 & finished \\
+\texttt{p2-lag-ppo-full-lag16-s1} & 2227 & 302 & 406 & running (4.8M) \\
+\texttt{p2-lag-ppo-lag0-s0} & 4430 & 783 & 752 & finished \\
+\texttt{p2-lag-ppo-lag0-s1} & 4830 & 402 & 931 & finished \\
+\texttt{p2-lag-ppo-lag16-s0} & 1190 & 137 & 224 & finished \\
+\texttt{p2-lag-ppo-lag16-s1} & 1398 & 165 & 261 & finished \\
 \texttt{p2-setup-is-lag0-s0} & 3540 & 325 & 677 & finished \\
 \texttt{p2-setup-is-lag0-s1} & 3697 & 230 & 740 & finished \\
 \texttt{p2-setup-is-lag0-s2} & 2645 & 347 & 486 & finished \\
@@ -177,9 +193,9 @@
 \texttt{p3-crawl-s0} & 1597 & 1204 & 1000 & finished \\
 \texttt{p3-crawl-s1} & 1839 & 1463 & 1000 & finished \\
 \texttt{p3-crawl-s2} & 1335 & 971 & 1000 & finished \\
-\texttt{p3-curriculum-s0} & 4593 & 679 & 1000 & running (0.7M) \\
-\texttt{p3-curriculum-s1} & 4352 & 633 & 1000 & running (0.7M) \\
-\texttt{p3-curriculum-s2} & 3359 & 616 & 1000 & running (0.7M) \\
+\texttt{p3-curriculum-s0} & 4858 & 1063 & 1000 & finished \\
+\texttt{p3-curriculum-s1} & 5037 & 1079 & 1000 & finished \\
+\texttt{p3-curriculum-s2} & 4664 & 1157 & 1000 & finished \\
 \texttt{p3-train-noise0.01-s0} & 6336 & 1495 & 987 & finished \\
 \texttt{p3-train-noise0.01-s1} & 5307 & 1229 & 830 & finished \\
 \texttt{p3-train-noise0.01-s2} & 6272 & 1548 & 966 & finished \\
@@ -192,9 +208,9 @@
 \texttt{p3-walk-s0} & 6249 & 1461 & 977 & finished \\
 \texttt{p3-walk-s1} & 5198 & 1204 & 814 & finished \\
 \texttt{p3-walk-s2} & 6099 & 1509 & 938 & finished \\
-\texttt{p3-walker-nofall-s0} & 6213 & 1512 & 1000 & running (0.7M) \\
-\texttt{p3-walker-nofall-s1} & 5653 & 1381 & 1000 & running (0.8M) \\
-\texttt{p3-walker-nofall-s2} & 5882 & 1527 & 1000 & running (0.7M) \\
+\texttt{p3-walker-nofall-s0} & 7081 & 2213 & 1000 & finished \\
+\texttt{p3-walker-nofall-s1} & 6631 & 2028 & 1000 & finished \\
+\texttt{p3-walker-nofall-s2} & 7202 & 2450 & 1000 & finished \\
 \texttt{p4-coin-g0.8-time0-s0} & 1 & 1 & 8 & finished \\
 \texttt{p4-coin-g0.8-time0-s1} & 1 & 1 & 8 & finished \\
 \texttt{p4-coin-g0.8-time0-s2} & 1 & 1 & 8 & finished \\
@@ -207,6 +223,10 @@
 \texttt{p4-coin-g0.9-time1-s0} & 1 & 1 & 8 & finished \\
 \texttt{p4-coin-g0.9-time1-s1} & 1 & 1 & 8 & finished \\
 \texttt{p4-coin-g0.9-time1-s2} & 1 & 1 & 8 & finished \\
+\bottomrule\end{tabular}\end{minipage}
+
+\medskip
+\begin{minipage}[t]{.49\linewidth}\scriptsize\setlength{\tabcolsep}{2pt}\begin{tabular}{@{}lrrrl@{}}\toprule Run & $R$ & $F$ & $T$ & state \\ \midrule
 \texttt{p4-coin-g0.95-time0-s0} & 1 & 1 & 8 & finished \\
 \texttt{p4-coin-g0.95-time0-s1} & 1 & 1 & 8 & finished \\
 \texttt{p4-coin-g0.95-time0-s2} & 1 & 1 & 8 & finished \\
@@ -223,10 +243,6 @@
 \texttt{p4-kl0-s1} & 3 & 0 & 50 & finished \\
 \texttt{p4-kl0-s2} & 3 & 0 & 50 & finished \\
 \texttt{p4-kl0.01-s0} & 2 & 0 & 49 & finished \\
-\bottomrule\end{tabular}\end{minipage}
-
-\medskip
-\begin{minipage}[t]{.49\linewidth}\scriptsize\setlength{\tabcolsep}{2pt}\begin{tabular}{@{}lrrrl@{}}\toprule Run & $R$ & $F$ & $T$ & state \\ \midrule
 \texttt{p4-kl0.01-s1} & 3 & 0 & 50 & finished \\
 \texttt{p4-kl0.01-s2} & 3 & 0 & 50 & finished \\
 \texttt{p4-kl0.03-s0} & 2 & 0 & 46 & finished \\

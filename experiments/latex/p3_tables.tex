@@ -13,6 +13,11 @@ healthy20 & 2719$\pm$206 & 400$\pm$129 & 1000$\pm$0 & 1746$\pm$32 & 199$\pm$48 &
 logstd0.5 & 1203$\pm$28 & 988$\pm$68 & 1000$\pm$0 & 489$\pm$47 & 481$\pm$48 & 2/2 & 0.37$\pm$0.00 & 92$\pm$4 \\
 lr1e-4 & 2140$\pm$72 & 1640$\pm$94 & 1000$\pm$0 & 1038$\pm$98 & 829$\pm$79 & 2/2 & -0.85$\pm$0.00 & 111$\pm$5 \\
 \bottomrule\end{tabular}\end{table}
+\begin{table}[H]\centering\small\caption{Problem 3(c): a walker continued without the fall rule, from its final policy (5M more steps) and from its 2M-step checkpoint (3M more).}\label{tab:p3c}
+\begin{tabular}{lrrrrrrr}\toprule Setting & final $R$ & final $F$ & final $T$ & mean $R$ & mean $F$ & done & upright $F$ \\ \midrule
+curriculum & 4853$\pm$186 & 1100$\pm$47 & 1000$\pm$0 & 4756$\pm$314 & 899$\pm$16 & 3/3 & 1177$\pm$144 \\
+walker-nofall & 6971$\pm$286 & 2230$\pm$211 & 1000$\pm$0 & 6391$\pm$213 & 1802$\pm$140 & 3/3 & 2054$\pm$148 \\
+\bottomrule\end{tabular}\end{table}
 \begin{table}[H]\centering\small\caption{Problem 3(d): forward progress by training start-state noise (rows) and evaluation noise (columns; 0.2 held out), 3 seeds.}\label{tab:p3d}
 \begin{tabular}{lrrrrr}\toprule train noise & eval .01 & eval .05 & eval .1 & eval .2 & done \\ \midrule
 0.01 & 1400$\pm$8 & 1296$\pm$117 & 929$\pm$277 & 496$\pm$212 & 3/3 \\

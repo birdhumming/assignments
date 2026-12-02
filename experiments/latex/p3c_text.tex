@@ -1,1 +1,7 @@
-
+\input{tab_p3c}
+\lead{Findings} (Table~\ref{tab:p3c}). Where you land depends on where you start, and a walker, once it exists, stays a walker even when the crawl becomes legal again.
+\begin{itemize}
+\item \lead{Walker, rule removed at the end.} Continuing the three finished walkers for 5M steps without the fall rule does not send them to the crawl: forward progress rises from 1391 to 2230, the episodes now run the full 1,000 steps and the agent is upright for 2054 of the 2230 metres. It simply keeps walking, and faster, because the fall is no longer a terminal penalty and the extra 5M steps are spent refining a gait rather than avoiding a cliff.
+\item \lead{Walker at 2M steps, rule removed.} Starting from the 2M-step checkpoint (an unsteady walker, forward progress about 900 at that point) and training 3M steps without the rule also stays upright (1177 metres of 1100 while standing) but ends below both the walker continued from the end (2230) and the plain walker trained with the rule for 5M (1391). The young walker loses some ground when its falls stop being terminal, since a fall is now followed by 900 steps of paid crawling that are in the data, but it is not pulled into the crawl basin either.
+\item \lead{Compared with the crawl.} The crawl trained from scratch without the rule ends at 1213 and the walker-continued-without-rule at 2230: the proxy's optimum without the fall rule is the walk, and the crawler is in a worse basin that is simply reached first from a random policy. The curriculum ordering is therefore right (rule first, then remove it), and the switch point matters less than having spent enough steps under the rule to be steadily upright.
+\end{itemize}
