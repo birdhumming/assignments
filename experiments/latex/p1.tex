@@ -1,6 +1,7 @@
 \section*{Problem 1. Do the pre-training intuitions transfer?}
 
 \subsection*{Part (a). Batch size and learning rate}
+\input{tab_p1a}
 \lead{Findings} (Table~\ref{tab:p1a}, Figure~\ref{fig:p1a}).
 \begin{itemize}
 \item The best learning rate moves with the batch, as in pre-training: $B=8$ wants $10^{-5}$ ($F=1268$; $3\times10^{-5}$ is unstable, $10^{-4}$ collapses to 33), $B=32$ wants $3\times10^{-5}$ (1391) and $B=128$ wants $10^{-4}$ (1308), a roughly linear scaling $\eta\propto B$ over this range.
@@ -10,6 +11,7 @@
 \begin{figure}[H]\centering\includegraphics[width=.72\linewidth]{p1_lr_batch}\includegraphics[width=.27\linewidth]{p1_noise_scale}\caption{Problem 1(a). Forward progress by learning rate at $B=8$, 32 and 128 (mean and seed range), and the gradient noise scale in episodes at $\eta=3\times10^{-5}$.}\label{fig:p1a}\end{figure}
 
 \subsection*{Part (b). Is $\eta\lambda$ the right quantity?}
+\input{tab_p1b}
 \lead{Findings} (Table~\ref{tab:p1b}).
 \begin{itemize}
 \item No. Performance is not a function of the product: $\eta\lambda=10^{-6}$ gives $F=772$ at ($10^{-5}$, 0.1) and 1667 at ($10^{-4}$, 0.01), and $\eta\lambda=3\times10^{-6}$ gives 579 at ($10^{-5}$, 0.3) and 1355 at ($3\times10^{-5}$, 0.1). The learning rate dominates; weight decay is a secondary knob.
@@ -18,6 +20,7 @@
 \end{itemize}
 
 \subsection*{Part (c). Width and depth}
+\input{tab_p1c}
 \lead{Findings} (Table~\ref{tab:p1c}).
 \begin{itemize}
 \item Width keeps paying: $F=979$, 1466, 1843, 2450 at widths 16, 64, 256, 1024 with fair tuning, with no sign of saturation at 1024; widening the value network along with the policy did not add to it (2285).
@@ -27,6 +30,7 @@
 \end{itemize}
 
 \subsection*{Part (d). Learning-rate schedules}
+\input{tab_p1d}
 \lead{Findings} (Table~\ref{tab:p1d}).
 \begin{itemize}
 \item At the default rate no decay beats constant: constant 1391 against linear 1147, cosine 1164, warmup-cosine 1178, WSD 1327. Decaying from an already-small rate just trains less.
@@ -35,6 +39,7 @@
 \end{itemize}
 
 \subsection*{Part (e). Weight averaging and basins}
+\input{tab_p1e}
 \lead{Findings} (Table~\ref{tab:p1e}). The EMA of the weights ($0.9$ per update) evaluates the same as the raw weights ($1385$ against 1453 forward progress, $5799$ against 6073 proxy), so averaging along the trajectory buys nothing here: consecutive iterates are already close (KL 0.02 per update). \input{p1e_interp}
 
 \lead{Synthesis.} The scaling intuitions survive (learning rate scales with batch, width scales performance, a too-large rate wants decay), the equilibrium intuitions do not ($\eta\lambda$, decay as valley-settling, EMA). Policy-gradient training is a short, moving optimization: 2,400 updates on a landscape that changes under the iterate, where anything that relies on a long stationary phase has no time to act.

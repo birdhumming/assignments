@@ -1,0 +1,9 @@
+\begin{table}[H]\centering\small\caption{Problem 2: variants across staleness $\ell\in\{0,4,16\}$; behavior KL at the start and end of each batch's updates (means over training).}\label{tab:p2lag}
+\begin{tabular}{lrrrrrrrr}\toprule Setting & final $R$ & final $F$ & final $T$ & mean $R$ & mean $F$ & done & KL start & KL end \\ \midrule
+is, $\ell$=0, $\eta$=3e-05 & 3294$\pm$526 & 301$\pm$59 & 634$\pm$127 & 1492$\pm$230 & 111$\pm$10 & 3/3 & 0.000$\pm$0.000 & 0.015$\pm$0.010 \\
+is, $\ell$=4, $\eta$=3e-05 & 1729$\pm$1006 & 120$\pm$127 & 343$\pm$185 & 929$\pm$282 & 57$\pm$38 & 3/3 & 0.137$\pm$0.075 & 0.191$\pm$0.098 \\
+is, $\ell$=16, $\eta$=3e-05 & 980$\pm$307 & 60$\pm$44 & 197$\pm$56 & 630$\pm$74 & 33$\pm$17 & 3/3 & 0.252$\pm$0.045 & 0.275$\pm$0.049 \\
+none, $\ell$=0, $\eta$=3e-05 & 2986$\pm$1911 & 351$\pm$346 & 556$\pm$325 & 1455$\pm$675 & 134$\pm$114 & 3/3 & 0.000$\pm$0.000 & 0.026$\pm$0.027 \\
+none, $\ell$=4, $\eta$=3e-05 & 1008$\pm$498 & 48$\pm$24 & 207$\pm$101 & 668$\pm$112 & 35$\pm$6 & 3/3 & 3.818$\pm$2.581 & 4.503$\pm$2.972 \\
+none, $\ell$=16, $\eta$=3e-05 & 1257$\pm$69 & 55$\pm$13 & 260$\pm$18 & 711$\pm$31 & 34$\pm$4 & 3/3 & 68.166$\pm$32.671 & 70.207$\pm$33.574 \\
+\bottomrule\end{tabular}\end{table}

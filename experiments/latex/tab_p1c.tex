@@ -1,0 +1,13 @@
+\begin{table}[H]\centering\small\caption{Problem 1(c): width and depth with fair tuning (zero-init blocks, KL-targeted LR) and the untuned controls; settled LR, mean KL per update and clip fraction.}\label{tab:p1c}
+\begin{tabular}{lrrrrrrrrr}\toprule Setting & final $R$ & final $F$ & final $T$ & mean $R$ & mean $F$ & done & settled $\eta$ & kl & clip \\ \midrule
+W=16, D=1, fair & 5528$\pm$195 & 979$\pm$47 & 946$\pm$36 & 3188$\pm$403 & 471$\pm$17 & 2/2 & 5.0e-05 & 0.026 & 0.36 \\
+W=64, D=1, fair & 5841$\pm$276 & 1466$\pm$38 & 890$\pm$55 & 3844$\pm$123 & 760$\pm$54 & 2/2 & 3.0e-05 & 0.023 & 0.37 \\
+W=64, D=1, untuned & 5723$\pm$525 & 1333$\pm$128 & 896$\pm$82 & 3947$\pm$119 & 723$\pm$21 & 2/2 & 3.0e-05 & 0.021 & 0.36 \\
+W=64, D=2, fair & 6012$\pm$599 & 1738$\pm$266 & 860$\pm$62 & 3408$\pm$289 & 809$\pm$102 & 2/2 & 2.0e-05 & 0.027 & 0.41 \\
+W=64, D=4, fair & 5620$\pm$245 & 1218$\pm$148 & 911$\pm$18 & 3269$\pm$348 & 561$\pm$94 & 2/2 & 1.3e-05 & 0.028 & 0.43 \\
+W=64, D=4, untuned & 5210$\pm$551 & 1036$\pm$250 & 861$\pm$53 & 3151$\pm$520 & 520$\pm$148 & 2/2 & 3.0e-05 & 0.054 & 0.59 \\
+W=64, D=8, fair & 5151$\pm$270 & 1024$\pm$1 & 854$\pm$62 & 3185$\pm$313 & 529$\pm$71 & 2/2 & 8.9e-06 & 0.028 & 0.41 \\
+W=256, D=1, fair & 6355$\pm$85 & 1843$\pm$162 & 898$\pm$23 & 4237$\pm$188 & 969$\pm$74 & 2/2 & 1.3e-05 & 0.022 & 0.38 \\
+W=1024, D=1, fair & 7180$\pm$87 & 2450$\pm$163 & 918$\pm$34 & 4719$\pm$46 & 1385$\pm$100 & 2/2 & 5.0e-06 & 0.026 & 0.45 \\
+W=1024, D=1, fair, value scaled & 6823$\pm$31 & 2285$\pm$128 & 899$\pm$25 & 4582$\pm$137 & 1281$\pm$119 & 2/2 & 5.0e-06 & 0.025 & 0.44 \\
+\bottomrule\end{tabular}\end{table}

@@ -2,6 +2,7 @@
 
 \lead{Setup.} One pass of 32 minibatch steps per batch; the behaviour policy $\mu$ is the policy from $\ell$ batches ago. Every variant keeps GAE advantages, the value baseline, standardization and gradient clipping at 0.5. Table~\ref{tab:p2corr} tunes each variant at $\ell=4$ (two seeds per rate); Table~\ref{tab:p2lag} runs the tuned variants across $\ell\in\{0,4,16\}$ (three seeds).
 
+\input{tab_p2corr}\input{tab_p2lag}
 \subsection*{Part (a). No correction}
 \begin{itemize}
 \item \lead{(i) Staleness dwarfs within-batch drift.} At $\ell=0$ one pass of updates moves $\pi_\theta$ by KL 0.02 to 0.03 from $\mu$ (behavior\_kl\_end). At $\ell=4$ the batch already arrives at KL 3.8 and at $\ell=16$ at KL 68 (Table~\ref{tab:p2lag}): staleness adds two to three orders of magnitude of mismatch. A lag of 16 batches is 16 updates of about 20k steps each, roughly 300k environment steps of experience, 6\% of a run.

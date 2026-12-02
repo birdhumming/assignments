@@ -1,0 +1,12 @@
+\begin{table}[H]\centering\small\caption{Problem 1(a): batch size $B$ (episodes per update) and learning rate, 5M env steps, 3 seeds.}\label{tab:p1a}
+\begin{tabular}{lrrrrrr}\toprule Setting & final $R$ & final $F$ & final $T$ & mean $R$ & mean $F$ & done \\ \midrule
+B=8, $\eta$=1e-05 & 5811$\pm$292 & 1268$\pm$197 & 928$\pm$29 & 3529$\pm$129 & 621$\pm$58 & 3/3 \\
+B=8, $\eta$=3e-05 & 4506$\pm$2152 & 1091$\pm$705 & 696$\pm$283 & 2800$\pm$1258 & 575$\pm$338 & 3/3 \\
+B=8, $\eta$=0.0001 & 492$\pm$53 & 33$\pm$24 & 101$\pm$7 & 484$\pm$41 & 34$\pm$14 & 3/3 \\
+B=32, $\eta$=1e-05 & 5124$\pm$144 & 963$\pm$40 & 860$\pm$20 & 3431$\pm$154 & 514$\pm$13 & 3/3 \\
+B=32, $\eta$=3e-05 & 5849$\pm$525 & 1391$\pm$153 & 910$\pm$82 & 3926$\pm$119 & 741$\pm$36 & 3/3 \\
+B=32, $\eta$=0.0001 & 4633$\pm$1940 & 1186$\pm$716 & 703$\pm$232 & 2808$\pm$1723 & 592$\pm$423 & 3/3 \\
+B=128, $\eta$=1e-05 & 4375$\pm$336 & 520$\pm$19 & 812$\pm$68 & 2238$\pm$301 & 220$\pm$15 & 3/3 \\
+B=128, $\eta$=3e-05 & 5465$\pm$90 & 1070$\pm$142 & 906$\pm$40 & 3306$\pm$243 & 547$\pm$47 & 3/3 \\
+B=128, $\eta$=0.0001 & 5886$\pm$212 & 1308$\pm$81 & 933$\pm$24 & 3510$\pm$159 & 663$\pm$30 & 3/3 \\
+\bottomrule\end{tabular}\end{table}

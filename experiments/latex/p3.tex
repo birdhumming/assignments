@@ -1,6 +1,7 @@
 \section*{Problem 3. The optimization landscape with respect to exploration}
 
 \subsection*{Part (a). Anatomy of a local optimum}
+\input{tab_p3a}
 \lead{Findings} (Table~\ref{tab:p3a}, Figures~\ref{fig:p3a} and \ref{fig:p3frames}).
 \begin{itemize}
 \item Without the fall rule every seed falls within the first 100 steps and never gets up; it then drags itself forward on the floor for the full 1,000 steps. The crawl earns a proxy return of 1590 (almost all of it forward reward: the survival bonus stops at the fall) and, surprisingly, a forward progress of 1213, nearly the walker's 1391: crawling is a competent way to move.
@@ -11,6 +12,7 @@
 \input{p3_frames}
 
 \subsection*{Part (b). Escaping it}
+\input{tab_p3b}
 \lead{Findings} (Table~\ref{tab:p3b}). No seed escaped: every variant ends with an upright episode length of 83 to 135 steps, i.e. it falls within the first few seconds, and a log standard deviation at or below its start.
 \begin{itemize}
 \item More action noise does not help: an entropy bonus of 0.01 (constant or annealed) holds log\_std at $-0.35$ to $-0.60$ and crawls as fast as the baseline ($F$ 1274, 1266); starting at log\_std 0.5 crawls more slowly (988) and the noise is trained away to 0.37.
@@ -23,6 +25,7 @@
 \input{p3c_text}
 
 \subsection*{Part (d). Exploring through the start state}
+\input{tab_p3d}
 \lead{Findings} (Table~\ref{tab:p3d}). Training at the largest start-state noise, 0.1, gives the best policy at every evaluation level, including the default start (1947 against 1400 for the policy trained at 0.01) and the held-out 0.2 (815 against 496). More varied starts cost nothing on the default start and add robustness away from it: the policy trained at 0.01 loses a third of its progress at noise 0.1 and two thirds at 0.2, the one trained at 0.1 loses nothing up to 0.1. This is data coverage in the supervised sense: the policy is only as good as the states it has seen, and a wider start distribution is a cheap way to see more of them, including the recoverable near-falls a narrow start never visits.
 
 \lead{Synthesis.} The crawl is a genuine local optimum of the proxy without the fall rule, not a plateau: it is stable to interpolation and to random perturbations, every exploration knob we turned leaves the agent in it, and a larger bonus for the alternative does not widen the path to it. What decides the basin is where training starts and what the early data contain, which is what the fall rule supplies: by ending episodes at the fall it removes the crawl from the data and makes standing the only way to be paid. Curricula and pre-training work by the same mechanism, and so does start-state noise, which puts recoverable states into the data directly.

@@ -1,1 +1,18 @@
-TBD
+\small Numbers worth remembering from this assignment (forward progress $F$ in metres per 1,000-step episode unless stated; Humanoid values are the mean of the last three evaluations over three seeds unless marked $^{2}$ for two).
+\begin{center}\small\begin{tabular}{lrl}\toprule Quantity & Value & Where \\ \midrule
+Default agent ($B=32$, $\eta=3\times10^{-5}$, width 64): proxy / $F$ / length & 5849 / 1391 / 910 & Table~\ref{tab:p1a} \\
+Seed spread of the default agent in $F$ & 1204 to 1509 & Setup \\
+Best LR by batch, $B=8$ / 32 / 128 & $10^{-5}$ / $3\times10^{-5}$ / $10^{-4}$ & Table~\ref{tab:p1a} \\
+Best single run of P1: $\eta=10^{-4}$, $\lambda=0.1$ & $F=1794^{2}$ & Table~\ref{tab:p1b} \\
+Width 16 / 64 / 256 / 1024 (fair) & $F=979$ / 1466 / 1843 / 2450$^{2}$ & Table~\ref{tab:p1c} \\
+Depth 1 / 2 / 4 / 8 at width 64 (fair) & $F=1466$ / 1738 / 1218 / 1024$^{2}$ & Table~\ref{tab:p1c} \\
+Settled LR against width & $\eta\propto W^{-0.55}$ & Table~\ref{tab:p1c} \\
+Behaviour KL at batch arrival, $\ell=0$ / 4 / 16 (no correction) & 0 / 3.8 / 68 nats & Table~\ref{tab:p2lag} \\
+One pass at $\ell=4$: none / IS / IS-clip2 / PPO / full PPO & $F=48$ / 174 / 361 / 278 / 819 & Table~\ref{tab:p2corr} \\
+Crawl without the fall rule: proxy / $F$ / upright length & 1590 / 1213 / 113 & Table~\ref{tab:p3a} \\
+Width of the crawl basin (random directions) & flat to 0.1, gone at 1.0 of the weight norm & Fig.~\ref{fig:p3land} \\
+Start-noise 0.1 training, evaluated at 0.01 / 0.2 & $F=1947$ / 815 & Table~\ref{tab:p3d} \\
+CoinLoop: finish / farm proxy at $\gamma=0.99$ (true) & 1.20 (1.0) / 2.60 (0) & Table~\ref{tab:coin} \\
+CoinLoop time-aware optimum, farm 11 then finish & proxy 3.20, true 1.0 & Table~\ref{tab:coin} \\
+KL budget that keeps the true return ($c_{KL}=0.1$) & 0.08 nats, true 0.92 & Table~\ref{tab:kl} \\
+\bottomrule\end{tabular}\end{center}

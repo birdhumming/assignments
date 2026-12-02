@@ -1,0 +1,11 @@
+\begin{table}[H]\centering\small\caption{Problem 1(d): learning-rate schedules at two peak rates (constant = the $B=32$ runs of (a)).}\label{tab:p1d}
+\begin{tabular}{lrrrrrr}\toprule Setting & final $R$ & final $F$ & final $T$ & mean $R$ & mean $F$ & done \\ \midrule
+cosine, $\eta$=3e-05 & 5023$\pm$110 & 1164$\pm$38 & 793$\pm$32 & 3724$\pm$81 & 718$\pm$17 & 2/2 \\
+cosine, $\eta$=0.0001 & 5661$\pm$350 & 1516$\pm$150 & 834$\pm$38 & 4205$\pm$323 & 942$\pm$97 & 2/2 \\
+linear, $\eta$=3e-05 & 5654$\pm$303 & 1147$\pm$78 & 926$\pm$43 & 3872$\pm$81 & 644$\pm$18 & 2/2 \\
+linear, $\eta$=0.0001 & 5771$\pm$231 & 1404$\pm$80 & 891$\pm$28 & 4074$\pm$518 & 799$\pm$73 & 2/2 \\
+warmup-cosine, $\eta$=3e-05 & 5262$\pm$401 & 1178$\pm$177 & 834$\pm$42 & 3600$\pm$212 & 672$\pm$97 & 2/2 \\
+warmup-cosine, $\eta$=0.0001 & 5149$\pm$746 & 1339$\pm$187 & 772$\pm$112 & 3327$\pm$512 & 733$\pm$100 & 2/2 \\
+wsd, $\eta$=3e-05 & 5771$\pm$168 & 1327$\pm$22 & 908$\pm$30 & 3985$\pm$120 & 729$\pm$23 & 2/2 \\
+wsd, $\eta$=0.0001 & 4258$\pm$2196 & 1063$\pm$748 & 652$\pm$280 & 2848$\pm$1754 & 572$\pm$431 & 2/2 \\
+\bottomrule\end{tabular}\end{table}
