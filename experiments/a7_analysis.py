@@ -122,7 +122,7 @@ def p1():
         tex += table("Problem 1(d): learning-rate schedules at two peak rates (constant = the $B=32$ runs of (a)).", "tab:p1d", HUM_HDR, rows, "lrrrrrr")
     runs = load_runs("p1-ema-*")
     if runs:
-        rows = [hum_row("raw weights", runs), f"EMA (0.9) & {agg(runs, 'eval_ema_return')} & {agg(runs, 'eval_ema_true_return')} & {agg(runs, 'eval_ema_length')} & {agg(runs, 'eval_ema_return', how=mean_over_training)} & {agg(runs, 'eval_ema_true_return', how=mean_over_training)} & "]
+        rows = [hum_row("raw weights", runs), f"EMA (0.9) & {agg(runs, 'ema_return')} & {agg(runs, 'ema_true_return')} & {agg(runs, 'ema_length')} & {agg(runs, 'ema_return', how=mean_over_training)} & {agg(runs, 'ema_true_return', how=mean_over_training)} & "]
         tex += table("Problem 1(e): raw against EMA weights, same runs, 3 seeds.", "tab:p1e", HUM_HDR, rows, "lrrrrrr")
     (T / "p1_tables.tex").write_text(tex)
 

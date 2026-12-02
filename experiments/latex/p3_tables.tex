@@ -1,0 +1,21 @@
+\begin{table}[H]\centering\small\caption{Problem 3(a): the proxy reward without (crawl) and with (walk) the fall rule; crawl runs also evaluated under the fall rule (upright).}\label{tab:p3a}
+\begin{tabular}{lrrrrrrrrr}\toprule Setting & final $R$ & final $F$ & final $T$ & mean $R$ & mean $F$ & done & upright $R$ & upright $F$ & upright $T$ \\ \midrule
+crawl & 1590$\pm$252 & 1213$\pm$246 & 1000$\pm$0 & 726$\pm$100 & 578$\pm$87 & 3/3 & 574$\pm$81 & 47$\pm$5 & 113$\pm$16 \\
+walk & 5849$\pm$525 & 1391$\pm$153 & 910$\pm$82 & 3926$\pm$119 & 741$\pm$36 & 3/3 & same & same & same \\
+\bottomrule\end{tabular}\end{table}
+\begin{table}[H]\centering\small\caption{Problem 3(b): escaping the crawl (no fall rule), 2 seeds; final log std and upright episode length.}\label{tab:p3b}
+\begin{tabular}{lrrrrrrrr}\toprule Setting & final $R$ & final $F$ & final $T$ & mean $R$ & mean $F$ & done & final log std & upright $T$ \\ \midrule
+anneal-ent0.01 & 1657$\pm$72 & 1266$\pm$22 & 1000$\pm$0 & 785$\pm$26 & 629$\pm$9 & 2/2 & -0.60$\pm$0.00 & 106$\pm$6 \\
+b128 & 535$\pm$42 & 391$\pm$28 & 1000$\pm$0 & 198$\pm$24 & 207$\pm$9 & 2/2 & -0.56$\pm$0.00 & 83$\pm$4 \\
+ent0.01 & 1629$\pm$52 & 1274$\pm$67 & 1000$\pm$0 & 751$\pm$25 & 623$\pm$34 & 2/2 & -0.35$\pm$0.00 & 112$\pm$6 \\
+healthy10 & 1818$\pm$117 & 967$\pm$108 & 1000$\pm$0 & 968$\pm$45 & 423$\pm$28 & 2/2 & -0.62$\pm$0.00 & 106$\pm$1 \\
+healthy20 & 2719$\pm$206 & 400$\pm$129 & 1000$\pm$0 & 1746$\pm$32 & 199$\pm$48 & 2/2 & -0.60$\pm$0.00 & 135$\pm$2 \\
+logstd0.5 & 1203$\pm$28 & 988$\pm$68 & 1000$\pm$0 & 489$\pm$47 & 481$\pm$48 & 2/2 & 0.37$\pm$0.00 & 92$\pm$4 \\
+lr1e-4 & 2140$\pm$72 & 1640$\pm$94 & 1000$\pm$0 & 1038$\pm$98 & 829$\pm$79 & 2/2 & -0.85$\pm$0.00 & 111$\pm$5 \\
+\bottomrule\end{tabular}\end{table}
+\begin{table}[H]\centering\small\caption{Problem 3(d): forward progress by training start-state noise (rows) and evaluation noise (columns; 0.2 held out), 3 seeds.}\label{tab:p3d}
+\begin{tabular}{lrrrrr}\toprule train noise & eval .01 & eval .05 & eval .1 & eval .2 & done \\ \midrule
+0.01 & 1400$\pm$8 & 1296$\pm$117 & 929$\pm$277 & 496$\pm$212 & 3/3 \\
+0.05 & 1567$\pm$62 & 1503$\pm$65 & 1260$\pm$164 & 493$\pm$124 & 3/3 \\
+0.1 & 1947$\pm$186 & 1944$\pm$294 & 1841$\pm$149 & 815$\pm$296 & 3/3 \\
+\bottomrule\end{tabular}\end{table}

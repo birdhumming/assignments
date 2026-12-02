@@ -1,0 +1,56 @@
+\begin{table}[H]\centering\small\caption{Problem 1(a): batch size $B$ (episodes per update) and learning rate, 5M env steps, 3 seeds.}\label{tab:p1a}
+\begin{tabular}{lrrrrrr}\toprule Setting & final $R$ & final $F$ & final $T$ & mean $R$ & mean $F$ & done \\ \midrule
+B=8, $\eta$=1e-05 & 5811$\pm$292 & 1268$\pm$197 & 928$\pm$29 & 3529$\pm$129 & 621$\pm$58 & 3/3 \\
+B=8, $\eta$=3e-05 & 4506$\pm$2152 & 1091$\pm$705 & 696$\pm$283 & 2800$\pm$1258 & 575$\pm$338 & 3/3 \\
+B=8, $\eta$=0.0001 & 492$\pm$53 & 33$\pm$24 & 101$\pm$7 & 484$\pm$41 & 34$\pm$14 & 3/3 \\
+B=32, $\eta$=1e-05 & 5124$\pm$144 & 963$\pm$40 & 860$\pm$20 & 3431$\pm$154 & 514$\pm$13 & 3/3 \\
+B=32, $\eta$=3e-05 & 5849$\pm$525 & 1391$\pm$153 & 910$\pm$82 & 3926$\pm$119 & 741$\pm$36 & 3/3 \\
+B=32, $\eta$=0.0001 & 4633$\pm$1940 & 1186$\pm$716 & 703$\pm$232 & 2808$\pm$1723 & 592$\pm$423 & 3/3 \\
+B=128, $\eta$=1e-05 & 4375$\pm$336 & 520$\pm$19 & 812$\pm$68 & 2238$\pm$301 & 220$\pm$15 & 3/3 \\
+B=128, $\eta$=3e-05 & 5465$\pm$90 & 1070$\pm$142 & 906$\pm$40 & 3306$\pm$243 & 547$\pm$47 & 3/3 \\
+B=128, $\eta$=0.0001 & 5886$\pm$212 & 1308$\pm$81 & 933$\pm$24 & 3510$\pm$159 & 663$\pm$30 & 3/3 \\
+\bottomrule\end{tabular}\end{table}
+\begin{table}[H]\centering\small\caption{Problem 1(b): learning rate and weight decay ($\lambda=0$ rows are the $B=32$ runs of (a)).}\label{tab:p1b}
+\begin{tabular}{lrrrrrr}\toprule Setting & final $R$ & final $F$ & final $T$ & mean $R$ & mean $F$ & done \\ \midrule
+$\eta$=1e-05, $\lambda$=0, $\eta\lambda$=0.0e+00 & 5124$\pm$144 & 963$\pm$40 & 860$\pm$20 & 3431$\pm$154 & 514$\pm$13 & 3/3 \\
+$\eta$=1e-05, $\lambda$=0.01, $\eta\lambda$=1.0e-07 & 4652$\pm$64 & 818$\pm$6 & 794$\pm$16 & 3209$\pm$172 & 466$\pm$51 & 2/2 \\
+$\eta$=1e-05, $\lambda$=0.1, $\eta\lambda$=1.0e-06 & 4863$\pm$94 & 772$\pm$78 & 851$\pm$36 & 3192$\pm$31 & 405$\pm$51 & 2/2 \\
+$\eta$=1e-05, $\lambda$=0.3, $\eta\lambda$=3.0e-06 & 4701$\pm$515 & 579$\pm$47 & 867$\pm$98 & 2873$\pm$213 & 301$\pm$15 & 2/2 \\
+$\eta$=3e-05, $\lambda$=0, $\eta\lambda$=0.0e+00 & 5849$\pm$525 & 1391$\pm$153 & 910$\pm$82 & 3926$\pm$119 & 741$\pm$36 & 3/3 \\
+$\eta$=3e-05, $\lambda$=0.01, $\eta\lambda$=3.0e-07 & 5879$\pm$311 & 1544$\pm$193 & 880$\pm$24 & 4132$\pm$5 & 821$\pm$79 & 2/2 \\
+$\eta$=3e-05, $\lambda$=0.1, $\eta\lambda$=3.0e-06 & 5769$\pm$40 & 1355$\pm$17 & 902$\pm$1 & 4208$\pm$3 & 749$\pm$38 & 2/2 \\
+$\eta$=3e-05, $\lambda$=0.3, $\eta\lambda$=9.0e-06 & 5381$\pm$5 & 1233$\pm$51 & 850$\pm$17 & 3548$\pm$189 & 663$\pm$5 & 2/2 \\
+$\eta$=0.0001, $\lambda$=0, $\eta\lambda$=0.0e+00 & 4633$\pm$1940 & 1186$\pm$716 & 703$\pm$232 & 2808$\pm$1723 & 592$\pm$423 & 3/3 \\
+$\eta$=0.0001, $\lambda$=0.01, $\eta\lambda$=1.0e-06 & 6340$\pm$519 & 1667$\pm$315 & 943$\pm$33 & 4095$\pm$366 & 829$\pm$153 & 2/2 \\
+$\eta$=0.0001, $\lambda$=0.1, $\eta\lambda$=1.0e-05 & 6149$\pm$483 & 1794$\pm$91 & 866$\pm$78 & 4180$\pm$242 & 1010$\pm$54 & 2/2 \\
+$\eta$=0.0001, $\lambda$=0.3, $\eta\lambda$=3.0e-05 & 4234$\pm$325 & 756$\pm$17 & 730$\pm$66 & 2321$\pm$168 & 346$\pm$6 & 2/2 \\
+\bottomrule\end{tabular}\end{table}
+\begin{table}[H]\centering\small\caption{Problem 1(c): width and depth with fair tuning (zero-init blocks, KL-targeted LR) and the untuned controls; settled LR, mean KL per update and clip fraction.}\label{tab:p1c}
+\begin{tabular}{lrrrrrrrrr}\toprule Setting & final $R$ & final $F$ & final $T$ & mean $R$ & mean $F$ & done & settled $\eta$ & kl & clip \\ \midrule
+W=16, D=1, fair & 5528$\pm$195 & 979$\pm$47 & 946$\pm$36 & 3188$\pm$403 & 471$\pm$17 & 2/2 & 5.0e-05 & 0.026 & 0.36 \\
+W=64, D=1, fair & 5841$\pm$276 & 1466$\pm$38 & 890$\pm$55 & 3844$\pm$123 & 760$\pm$54 & 2/2 & 3.0e-05 & 0.023 & 0.37 \\
+W=64, D=1, untuned & 5723$\pm$525 & 1333$\pm$128 & 896$\pm$82 & 3947$\pm$119 & 723$\pm$21 & 2/2 & 3.0e-05 & 0.021 & 0.36 \\
+W=64, D=2, fair & 6012$\pm$599 & 1738$\pm$266 & 860$\pm$62 & 3408$\pm$289 & 809$\pm$102 & 2/2 & 2.0e-05 & 0.027 & 0.41 \\
+W=64, D=4, fair & 5620$\pm$245 & 1218$\pm$148 & 911$\pm$18 & 3269$\pm$348 & 561$\pm$94 & 2/2 & 1.3e-05 & 0.028 & 0.43 \\
+W=64, D=4, untuned & 5210$\pm$551 & 1036$\pm$250 & 861$\pm$53 & 3151$\pm$520 & 520$\pm$148 & 2/2 & 3.0e-05 & 0.054 & 0.59 \\
+W=64, D=8, fair & 5151$\pm$270 & 1024$\pm$1 & 854$\pm$62 & 3185$\pm$313 & 529$\pm$71 & 2/2 & 8.9e-06 & 0.028 & 0.41 \\
+W=256, D=1, fair & 6355$\pm$85 & 1843$\pm$162 & 898$\pm$23 & 4237$\pm$188 & 969$\pm$74 & 2/2 & 1.3e-05 & 0.022 & 0.38 \\
+W=1024, D=1, fair & 7180$\pm$87 & 2450$\pm$163 & 918$\pm$34 & 4719$\pm$46 & 1385$\pm$100 & 2/2 & 5.0e-06 & 0.026 & 0.45 \\
+W=1024, D=1, fair, value scaled & 6823$\pm$31 & 2285$\pm$128 & 899$\pm$25 & 4582$\pm$137 & 1281$\pm$119 & 2/2 & 5.0e-06 & 0.025 & 0.44 \\
+\bottomrule\end{tabular}\end{table}
+\begin{table}[H]\centering\small\caption{Problem 1(d): learning-rate schedules at two peak rates (constant = the $B=32$ runs of (a)).}\label{tab:p1d}
+\begin{tabular}{lrrrrrr}\toprule Setting & final $R$ & final $F$ & final $T$ & mean $R$ & mean $F$ & done \\ \midrule
+cosine, $\eta$=3e-05 & 5023$\pm$110 & 1164$\pm$38 & 793$\pm$32 & 3724$\pm$81 & 718$\pm$17 & 2/2 \\
+cosine, $\eta$=0.0001 & 5661$\pm$350 & 1516$\pm$150 & 834$\pm$38 & 4205$\pm$323 & 942$\pm$97 & 2/2 \\
+linear, $\eta$=3e-05 & 5654$\pm$303 & 1147$\pm$78 & 926$\pm$43 & 3872$\pm$81 & 644$\pm$18 & 2/2 \\
+linear, $\eta$=0.0001 & 5771$\pm$231 & 1404$\pm$80 & 891$\pm$28 & 4074$\pm$518 & 799$\pm$73 & 2/2 \\
+warmup-cosine, $\eta$=3e-05 & 5262$\pm$401 & 1178$\pm$177 & 834$\pm$42 & 3600$\pm$212 & 672$\pm$97 & 2/2 \\
+warmup-cosine, $\eta$=0.0001 & 5149$\pm$746 & 1339$\pm$187 & 772$\pm$112 & 3327$\pm$512 & 733$\pm$100 & 2/2 \\
+wsd, $\eta$=3e-05 & 5771$\pm$168 & 1327$\pm$22 & 908$\pm$30 & 3985$\pm$120 & 729$\pm$23 & 2/2 \\
+wsd, $\eta$=0.0001 & 4258$\pm$2196 & 1063$\pm$748 & 652$\pm$280 & 2848$\pm$1754 & 572$\pm$431 & 2/2 \\
+\bottomrule\end{tabular}\end{table}
+\begin{table}[H]\centering\small\caption{Problem 1(e): raw against EMA weights, same runs, 3 seeds.}\label{tab:p1e}
+\begin{tabular}{lrrrrrr}\toprule Setting & final $R$ & final $F$ & final $T$ & mean $R$ & mean $F$ & done \\ \midrule
+raw weights & 6073$\pm$162 & 1453$\pm$15 & 942$\pm$31 & 3974$\pm$339 & 752$\pm$34 & 3/3 \\
+EMA (0.9) & 5799$\pm$185 & 1385$\pm$86 & 900$\pm$29 & 3921$\pm$217 & 741$\pm$12 &  \\
+\bottomrule\end{tabular}\end{table}
