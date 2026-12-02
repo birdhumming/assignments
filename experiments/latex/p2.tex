@@ -13,7 +13,7 @@
 \subsection*{Part (b). Importance sampling}
 \begin{itemize}
 \item \lead{(i)} The weight $w_t=\pi_\theta/\mu$ corrects the action distribution at each visited state, not which states are visited (the state distribution is still $\mu$'s) nor the advantages, which were estimated from $\mu$'s returns and a value function fit to $\mu$'s states. The gradient is unbiased only for the inner expectation.
-\item \lead{(ii)} It helps a lot at moderate staleness and little at large: at $\ell=4$, $F$ goes from 48 to 120 (174 at its tuned rate), at $\ell=16$ from 55 to 60, and at $\ell=0$ it is within noise of no correction (231 against 351, both with seed spreads above 150). At $\ell=16$ the weights are the problem: the median per-batch maximum weight is 6.4 at $\eta=10^{-4}$, a few samples carry the update, and the variance undoes the bias correction.
+\item \lead{(ii)} It helps a lot at moderate staleness and little at large: at $\ell=4$, $F$ goes from 48 to 120 (174 at its tuned rate), at $\ell=16$ from 55 to 60, and at $\ell=0$ it is within noise of no correction (291 against 351, both with seed spreads above 50). At $\ell=16$ the weights are the problem: the median per-batch maximum weight is 6.4 at $\eta=10^{-4}$, a few samples carry the update, and the variance undoes the bias correction.
 \end{itemize}
 
 \subsection*{Part (c). Clipping importance ratios}
