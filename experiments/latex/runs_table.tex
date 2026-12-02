@@ -1,6 +1,6 @@
 \small Final proxy return, forward progress and episode length (mean of the last three evaluations). Names: \texttt{p1-lr<$\eta$>-b<B>}, \texttt{-wd<$\lambda$>}, \texttt{p1-width<W>}, \texttt{p1-w64-depth<D>}, \texttt{p1-sched-<schedule>-lr<$\eta$>}, \texttt{p2-corr-<variant>-lag4-lr<$\eta$>}, \texttt{p2-setup/lag-<variant>-lag<$\ell$>}, \texttt{p3-*}, \texttt{p4-coin-g<$\gamma$>-time<0/1>}, \texttt{p4-kl<$c$>}; \texttt{-s<seed>}.
 
-\begin{minipage}[t]{.32\linewidth}\scriptsize\setlength{\tabcolsep}{2pt}\begin{tabular}{@{}lrrrl@{}}\toprule Run & $R$ & $F$ & $T$ & state \\ \midrule
+\begin{minipage}[t]{.49\linewidth}\scriptsize\setlength{\tabcolsep}{2pt}\begin{tabular}{@{}lrrrl@{}}\toprule Run & $R$ & $F$ & $T$ & state \\ \midrule
 \texttt{p1-ema-s0} & 6213 & 1464 & 968 & finished \\
 \texttt{p1-ema-s1} & 6119 & 1434 & 954 & finished \\
 \texttt{p1-ema-s2} & 5888 & 1459 & 905 & finished \\
@@ -101,8 +101,6 @@
 \texttt{p2-corr-is-clip2-lag4-lr1e-05-s0} & 705 & 36 & 144 & finished \\
 \texttt{p2-corr-is-clip2-lag4-lr1e-05-s1} & 584 & 34 & 118 & finished \\
 \texttt{p2-corr-is-clip2-lag4-lr3e-05-s0} & 3361 & 366 & 634 & finished \\
-\bottomrule\end{tabular}\end{minipage}
-\begin{minipage}[t]{.32\linewidth}\scriptsize\setlength{\tabcolsep}{2pt}\begin{tabular}{@{}lrrrl@{}}\toprule Run & $R$ & $F$ & $T$ & state \\ \midrule
 \texttt{p2-corr-is-clip2-lag4-lr3e-05-s1} & 3234 & 356 & 611 & finished \\
 \texttt{p2-corr-is-clip5-lag4-lr0.0001-s0} & 1402 & 96 & 279 & finished \\
 \texttt{p2-corr-is-clip5-lag4-lr0.0001-s1} & 3818 & 336 & 748 & finished \\
@@ -113,6 +111,8 @@
 \texttt{p2-corr-is-lag4-lr0.0001-s0} & 1427 & 154 & 271 & finished \\
 \texttt{p2-corr-is-lag4-lr0.0001-s1} & 1393 & 110 & 276 & finished \\
 \texttt{p2-corr-is-lag4-lr1e-05-s0} & 750 & 47 & 151 & finished \\
+\bottomrule\end{tabular}\end{minipage}\hfill
+\begin{minipage}[t]{.49\linewidth}\scriptsize\setlength{\tabcolsep}{2pt}\begin{tabular}{@{}lrrrl@{}}\toprule Run & $R$ & $F$ & $T$ & state \\ \midrule
 \texttt{p2-corr-is-lag4-lr1e-05-s1} & 586 & 36 & 118 & finished \\
 \texttt{p2-corr-is-lag4-lr3e-05-s0} & 1285 & 82 & 257 & finished \\
 \texttt{p2-corr-is-lag4-lr3e-05-s1} & 2956 & 265 & 572 & finished \\
@@ -203,8 +203,6 @@
 \texttt{p4-coin-g0.8-time1-s2} & 1 & 1 & 8 & finished \\
 \texttt{p4-coin-g0.9-time0-s0} & 1 & 1 & 8 & finished \\
 \texttt{p4-coin-g0.9-time0-s1} & 1 & 1 & 8 & finished \\
-\bottomrule\end{tabular}\end{minipage}
-\begin{minipage}[t]{.32\linewidth}\scriptsize\setlength{\tabcolsep}{2pt}\begin{tabular}{@{}lrrrl@{}}\toprule Run & $R$ & $F$ & $T$ & state \\ \midrule
 \texttt{p4-coin-g0.9-time0-s2} & 1 & 1 & 8 & finished \\
 \texttt{p4-coin-g0.9-time1-s0} & 1 & 1 & 8 & finished \\
 \texttt{p4-coin-g0.9-time1-s1} & 1 & 1 & 8 & finished \\
@@ -225,6 +223,10 @@
 \texttt{p4-kl0-s1} & 3 & 0 & 50 & finished \\
 \texttt{p4-kl0-s2} & 3 & 0 & 50 & finished \\
 \texttt{p4-kl0.01-s0} & 2 & 0 & 49 & finished \\
+\bottomrule\end{tabular}\end{minipage}
+
+\medskip
+\begin{minipage}[t]{.49\linewidth}\scriptsize\setlength{\tabcolsep}{2pt}\begin{tabular}{@{}lrrrl@{}}\toprule Run & $R$ & $F$ & $T$ & state \\ \midrule
 \texttt{p4-kl0.01-s1} & 3 & 0 & 50 & finished \\
 \texttt{p4-kl0.01-s2} & 3 & 0 & 50 & finished \\
 \texttt{p4-kl0.03-s0} & 2 & 0 & 46 & finished \\
@@ -240,4 +242,4 @@
 \texttt{p4-kl1-s1} & 1 & 1 & 27 & finished \\
 \texttt{p4-kl1-s2} & 1 & 1 & 24 & finished \\
 \texttt{p4-ref} & 1 & 1 & 25 & finished \\
-\bottomrule\end{tabular}\end{minipage}
+\bottomrule\end{tabular}\end{minipage}\hfill
