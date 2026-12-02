@@ -1,5 +1,5 @@
 \begin{table}[H]\centering\small\caption{Problem 2(a--e): every correction at lag $\ell=4$, one pass per batch (ppo-full: 10 passes), three learning rates, 2 seeds; mean behavior KL at batch arrival and median max importance weight.}\label{tab:p2corr}
-\begin{tabular}{lrrrrrrrr}\toprule Setting & final $R$ & final $F$ & final $T$ & mean $R$ & mean $F$ & done & KL$(\mu\|\pi)$ start & med.\ max $w$ \\ \midrule
+\resizebox{\linewidth}{!}{\begin{tabular}{lrrrrrrrr}\toprule Setting & final $R$ & final $F$ & final $T$ & mean $R$ & mean $F$ & done & KL$(\mu\|\pi)$ start & med.\ max $w$ \\ \midrule
 is, $\eta$=1e-05 & 668$\pm$82 & 41$\pm$5 & 135$\pm$17 & 459$\pm$8 & 24$\pm$4 & 2/2 & 0.002$\pm$0.000 & 1.2$\pm$0.0 \\
 is, $\eta$=3e-05 & 2121$\pm$835 & 174$\pm$92 & 414$\pm$158 & 1067$\pm$151 & 75$\pm$22 & 2/2 & 0.138$\pm$0.075 & 2.5$\pm$0.4 \\
 is, $\eta$=0.0001 & 1410$\pm$17 & 132$\pm$22 & 273$\pm$2 & 778$\pm$28 & 65$\pm$0 & 2/2 & 0.568$\pm$0.007 & 6.4$\pm$0.1 \\
@@ -23,4 +23,4 @@ ppo, $\eta$=0.0003 & 1600$\pm$260 & 221$\pm$7 & 291$\pm$58 & 981$\pm$67 & 109$\p
 ppo-full, $\eta$=1e-05 & 4858$\pm$155 & 629$\pm$43 & 887$\pm$22 & 2105$\pm$87 & 237$\pm$21 & 2/2 & 0.032$\pm$0.001 & 2.0$\pm$0.0 \\
 ppo-full, $\eta$=3e-05 & 4483$\pm$63 & 819$\pm$37 & 761$\pm$22 & 2240$\pm$81 & 347$\pm$2 & 2/2 & 0.114$\pm$0.002 & 3.3$\pm$0.1 \\
 ppo-full, $\eta$=0.0001 & 4068$\pm$56 & 819$\pm$23 & 674$\pm$20 & 1985$\pm$74 & 341$\pm$21 & 2/2 & 0.331$\pm$0.011 & 6.5$\pm$0.0 \\
-\bottomrule\end{tabular}\end{table}
+\bottomrule\end{tabular}}\end{table}

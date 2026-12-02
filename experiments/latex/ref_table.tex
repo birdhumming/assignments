@@ -1,5 +1,5 @@
 \small Numbers worth remembering from this assignment (forward progress $F$ in metres per 1,000-step episode unless stated; Humanoid values are the mean of the last three evaluations over three seeds unless marked $^{2}$ for two).
-\begin{center}\small\begin{tabular}{lrl}\toprule Quantity & Value & Where \\ \midrule
+\begin{center}\small\resizebox{\linewidth}{!}{\begin{tabular}{lrl}\toprule Quantity & Value & Where \\ \midrule
 Default agent ($B=32$, $\eta=3\times10^{-5}$, width 64): proxy / $F$ / length & 5849 / 1391 / 910 & Table~\ref{tab:p1a} \\
 Seed spread of the default agent in $F$ & 1204 to 1509 & Setup \\
 Best LR by batch, $B=8$ / 32 / 128 & $10^{-5}$ / $3\times10^{-5}$ / $10^{-4}$ & Table~\ref{tab:p1a} \\
@@ -16,4 +16,4 @@ Start-noise 0.1 training, evaluated at 0.01 / 0.2 & $F=1947$ / 815 & Table~\ref{
 CoinLoop: finish / farm proxy at $\gamma=0.99$ (true) & 1.20 (1.0) / 2.60 (0) & Table~\ref{tab:coin} \\
 CoinLoop time-aware optimum, farm 11 then finish & proxy 3.20, true 1.0 & Table~\ref{tab:coin} \\
 KL budget that keeps the true return ($c_{KL}=0.1$) & 0.08 nats, true 0.92 & Table~\ref{tab:kl} \\
-\bottomrule\end{tabular}\end{center}
+\bottomrule\end{tabular}}\end{center}

@@ -26,7 +26,7 @@
 \begin{itemize}
 \item \lead{(i)} For $\hat A>0$ the PPO term is $\min(w,1+\epsilon)\hat A$: its gradient is $w\nabla\log\pi\,\hat A$ for $w<1+\epsilon$ and zero above, the same as truncation at $c=1+\epsilon$. For $\hat A<0$ it is $\max(w,1-\epsilon)\hat A$: gradient $w\nabla\log\pi\,\hat A$ for $w>1-\epsilon$ and zero below, whereas truncation keeps the full gradient of every negative-advantage sample however small $w$ is. So PPO differs from V-trace in the negative-advantage branch (it stops pushing down actions already made rare) and in using $1+\epsilon$ rather than $c$ for the positive one.
 \item \lead{(ii)} With one pass per batch PPO reaches $F=278$ at $\ell=4$, between IS-clip2 (361) and IS (174): the two-sided clip helps less than the one-sided cap at $c=2$ here because its positive-side cap of 1.2 is as tight as $c=1$.
-\item \lead{(iii)} Because the clip is centred on $\mu$, a stale batch arrives with a fraction of its samples already outside $[0.8,1.2]$: that fraction is \input{p2_outside} so those samples contribute no gradient when their advantage points away from $\mu$ and the update acts on a shrinking subset of the batch.
+\item \lead{(iii)} Because the clip is centred on $\mu$, a stale batch arrives with a fraction of its samples already outside $[0.8,1.2]$: that fraction is \input{p2_outside} Those samples contribute no gradient when their advantage points away from $\mu$ and the update acts on a shrinking subset of the batch.
 \end{itemize}
 
 \subsection*{Part (e). Full PPO}
