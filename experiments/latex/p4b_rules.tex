@@ -1,1 +1,1 @@
-
+\lead{Rules of thumb.} Solve the small MDP exactly before training on it; the prediction table took seconds and matched the runs. Treat $\gamma$ as part of the reward specification: a proxy that is safe at one horizon is not safe at a longer one. Track the true objective alongside the proxy for every run; divergence between them is the signature. If you must optimize a proxy from a trusted policy, keep KL on visited states near 0.1 nats and watch for the cliff; and do not trust a reported KL once the fine-tuned policy's state distribution has moved.
