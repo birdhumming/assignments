@@ -1,2 +1,42 @@
-\section*{Problem p1}
-\input{p1_tables}
+\section*{Problem 1. Do the pre-training intuitions transfer?}
+
+\subsection*{Part (a). Batch size and learning rate}
+\lead{Findings} (Table~\ref{tab:p1a}, Figure~\ref{fig:p1a}).
+\begin{itemize}
+\item The best learning rate moves with the batch, as in pre-training: $B=8$ wants $10^{-5}$ ($F=1268$; $3\times10^{-5}$ is unstable, $10^{-4}$ collapses to 33), $B=32$ wants $3\times10^{-5}$ (1391) and $B=128$ wants $10^{-4}$ (1308), a roughly linear scaling $\eta\propto B$ over this range.
+\item At a fixed budget of 5M steps the three batch sizes tie within noise at their best rates (1268, 1391, 1308): more episodes per update buy a larger stable learning rate and nothing else. At a fixed number of updates $B=128$ wins by construction (it has seen 16 times the data of $B=8$ per update), so per update bigger is better and per sample it is not.
+\item The gradient noise scale (Figure~\ref{fig:p1a}, right) is tens of episodes early and grows to hundreds as the policy improves and returns spread out, so $B=8$ is below the noise scale for the whole run and $B=128$ above it late: that matches $B=8$ needing the smallest rate and $B=128$ being the only batch that tolerates $10^{-4}$, and it says batches beyond about 100 episodes stop paying off per sample.
+\end{itemize}
+\begin{figure}[H]\centering\includegraphics[width=.72\linewidth]{p1_lr_batch}\includegraphics[width=.27\linewidth]{p1_noise_scale}\caption{Problem 1(a). Forward progress by learning rate at $B=8$, 32 and 128 (mean and seed range), and the gradient noise scale in episodes at $\eta=3\times10^{-5}$.}\label{fig:p1a}\end{figure}
+
+\subsection*{Part (b). Is $\eta\lambda$ the right quantity?}
+\lead{Findings} (Table~\ref{tab:p1b}).
+\begin{itemize}
+\item No. Performance is not a function of the product: $\eta\lambda=10^{-6}$ gives $F=772$ at ($10^{-5}$, 0.1) and 1667 at ($10^{-4}$, 0.01), and $\eta\lambda=3\times10^{-6}$ gives 579 at ($10^{-5}$, 0.3) and 1355 at ($3\times10^{-5}$, 0.1). The learning rate dominates; weight decay is a secondary knob.
+\item A little decay helps at the high rate: at $\eta=10^{-4}$, $\lambda=0.1$ is the best run of the problem ($F=1794$, mean over training 1010) and $\lambda=0.01$ stabilizes what was an unstable rate ($1186\pm716$ without decay, $1667\pm315$ with). At the low rate every $\lambda>0$ hurts, and $\lambda=0.3$ hurts everywhere.
+\item The reason is the equilibration timescale: with 2,400 updates per run, $1/(\eta\lambda)$ is $3\times10^{5}$ updates at $\eta\lambda=3\times10^{-6}$, a hundred times the run, so the parameter norm never equilibrates and decay acts only as a weak drag on the fastest-moving weights. Pre-training's $\eta\lambda$ picture assumes equilibrium that these runs never reach.
+\end{itemize}
+
+\subsection*{Part (c). Width and depth}
+\lead{Findings} (Table~\ref{tab:p1c}).
+\begin{itemize}
+\item Width keeps paying: $F=979$, 1466, 1843, 2450 at widths 16, 64, 256, 1024 with fair tuning, with no sign of saturation at 1024; widening the value network along with the policy did not add to it (2285).
+\item Depth does not: depth 2 is best (1738), 4 and 8 fall to 1218 and 1024 even with zero-initialized blocks. Extra width is extra capacity per step; extra depth is a harder optimization problem for a policy gradient.
+\item The adaptive rate settles near $\eta\propto W^{-0.55}$ (5.0, 3.0, 1.3, $0.5\times10^{-5}$) and near $D^{-0.4}$ (2.0, 1.3, $0.9\times10^{-5}$ at depths 2, 4, 8).
+\item The untuned controls explain why tuning matters: at depth 4 with the fixed $3\times10^{-5}$, the KL per update is 0.054 and the clip fraction 0.59 against 0.028 and 0.43 when adapted, and $F$ drops from 1218 to 1036. A deeper network takes bigger policy steps at the same rate, most of its samples are clipped, and the update is mostly wasted.
+\end{itemize}
+
+\subsection*{Part (d). Learning-rate schedules}
+\lead{Findings} (Table~\ref{tab:p1d}).
+\begin{itemize}
+\item At the default rate no decay beats constant: constant 1391 against linear 1147, cosine 1164, warmup-cosine 1178, WSD 1327. Decaying from an already-small rate just trains less.
+\item At the high rate decay rescues it: constant $10^{-4}$ is unstable ($1186\pm716$) while cosine reaches 1516 and the best mean over training of the problem (942) and linear 1404; warmup-cosine and WSD do not help.
+\item So the river-valley picture half transfers: decay helps only by taming a rate that is too large, not by settling into a valley, because the landscape moves with the policy and the final low-rate phase is spent on a different objective than the one the early phase climbed.
+\end{itemize}
+
+\subsection*{Part (e). Weight averaging and basins}
+\lead{Findings} (Table~\ref{tab:p1e}). The EMA of the weights ($0.9$ per update) evaluates the same as the raw weights ($1385$ against 1453 forward progress, $5799$ against 6073 proxy), so averaging along the trajectory buys nothing here: consecutive iterates are already close (KL 0.02 per update). \input{p1e_interp}
+
+\lead{Synthesis.} The scaling intuitions survive (learning rate scales with batch, width scales performance, a too-large rate wants decay), the equilibrium intuitions do not ($\eta\lambda$, decay as valley-settling, EMA). Policy-gradient training is a short, moving optimization: 2,400 updates on a landscape that changes under the iterate, where anything that relies on a long stationary phase has no time to act.
+
+\lead{Rules of thumb.} Scale $\eta$ with $B$, roughly linearly from $10^{-5}$ at 8 episodes to $10^{-4}$ at 128; do not expect bigger batches to help per sample beyond the noise scale. Use a little weight decay (0.01 to 0.1) only to stabilize a high rate. Spend parameters on width, not depth, and tune the rate per size with a KL target, which lands near $W^{-1/2}$. Use cosine decay only when the peak rate is at the edge of stability.

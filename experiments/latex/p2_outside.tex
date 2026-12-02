@@ -1,0 +1,1 @@
+already large at $\ell=4$: the one-pass PPO at $\eta=10^{-4}$ has 37\% of its minibatch samples outside the clip on average over training (10\% at $3\times10^{-5}$), with a median per-batch maximum ratio of 3.8, and full PPO at $3\times10^{-5}$ has 61\% (ratio maximum 7.3) because its ten passes move the policy further from $\mu$ within each batch. \input{p2d_lag16}

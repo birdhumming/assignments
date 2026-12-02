@@ -1,2 +1,36 @@
-\section*{Problem p2}
-\input{p2_tables}
+\section*{Problem 2. Correcting for off-policy data}
+
+\lead{Setup.} One pass of 32 minibatch steps per batch; the behaviour policy $\mu$ is the policy from $\ell$ batches ago. Every variant keeps GAE advantages, the value baseline, standardization and gradient clipping at 0.5. Table~\ref{tab:p2corr} tunes each variant at $\ell=4$ (two seeds per rate); Table~\ref{tab:p2lag} runs the tuned variants across $\ell\in\{0,4,16\}$ (three seeds).
+
+\subsection*{Part (a). No correction}
+\begin{itemize}
+\item \lead{(i) Staleness dwarfs within-batch drift.} At $\ell=0$ one pass of updates moves $\pi_\theta$ by KL 0.02 to 0.03 from $\mu$ (behavior\_kl\_end). At $\ell=4$ the batch already arrives at KL 3.8 and at $\ell=16$ at KL 68 (Table~\ref{tab:p2lag}): staleness adds two to three orders of magnitude of mismatch. A lag of 16 batches is 16 updates of about 20k steps each, roughly 300k environment steps of experience, 6\% of a run.
+\item \lead{(ii)} The expected gradient of $\frac1N\sum_t\log\pi_\theta(a_t|s_t)\hat A_t$ under $a\sim\mu$ is $\sum_a\mu(a|s)\nabla\log\pi_\theta(a|s)A(s,a)=\sum_a\frac{\mu}{\pi_\theta}\nabla\pi_\theta A$, which equals the policy gradient $\sum_a\nabla\pi_\theta(a|s)A(s,a)$ only when $\mu/\pi_\theta\equiv1$, i.e. $\pi_\theta=\mu$; otherwise actions $\mu$ favours are overweighted by $\mu/\pi_\theta$.
+\item \lead{(iii) It hurts from $\ell=4$ on and fails even at $\ell=0$ at a high rate.} Uncorrected forward progress is 351 at $\ell=0$, 48 at $\ell=4$ and 55 at $\ell=16$. The mechanism is a feedback loop: a stale batch pushes $\pi_\theta$ away from $\mu$ with a biased gradient, the next batch (from an even older policy relative to the new one) is more mismatched still, behavior\_kl\_end grows to 4.5 at $\ell=4$ and 70 at $\ell=16$, grad\_norm saturates the clip, and kl\_update stays large while the return stops moving. At $\ell=0$ with $\eta=10^{-4}$ the same loop runs within the 32 minibatch steps of one batch (KL 12,566 by arrival in Table~\ref{tab:p2corr}, $F=45$).
+\end{itemize}
+
+\subsection*{Part (b). Importance sampling}
+\begin{itemize}
+\item \lead{(i)} The weight $w_t=\pi_\theta/\mu$ corrects the action distribution at each visited state, not which states are visited (the state distribution is still $\mu$'s) nor the advantages, which were estimated from $\mu$'s returns and a value function fit to $\mu$'s states. The gradient is unbiased only for the inner expectation.
+\item \lead{(ii)} It helps a lot at moderate staleness and little at large: at $\ell=4$, $F$ goes from 48 to 120 (174 at its tuned rate), at $\ell=16$ from 55 to 60, and at $\ell=0$ it is within noise of no correction (301 against 351). At $\ell=16$ the weights are the problem: the median per-batch maximum weight is 6.4 at $\eta=10^{-4}$, a few samples carry the update, and the variance undoes the bias correction.
+\end{itemize}
+
+\subsection*{Part (c). Clipping importance ratios}
+\begin{itemize}
+\item \lead{(i)} $\mathbb E_\mu[\min(w,c)f]=\mathbb E_{\pi_\theta}[f]-\mathbb E_\mu[(w-c)^+f]$: truncation subtracts the contribution of actions that $\pi_\theta$ now takes at least $c$ times more often than $\mu$ did. Those are exactly the actions the current policy has moved toward, so the bias pulls the update back toward $\mu$, i.e. it slows movement away from the behaviour policy. With $c=1$ every action $\pi_\theta$ prefers over $\mu$ is counted only as often as $\mu$ took it: the estimator can still push them up when $\hat A>0$ but never with the full on-policy weight.
+\item \lead{(ii)} $c=2$ is best at $\ell=4$ ($F=361$, twice uncorrected IS and the best one-pass variant), $c=5$ gives 218 and $c=1$ 102, below plain IS. The ranking follows the bias--variance trade in (i): $c=1$ removes too much signal about the actions the policy is learning, $c=5$ leaves most of the variance. The best threshold is the one that keeps the median weight uncapped (2.0 to 2.5 here) and cuts only the tail.
+\end{itemize}
+
+\subsection*{Part (d). PPO's clipped objective}
+\begin{itemize}
+\item \lead{(i)} For $\hat A>0$ the PPO term is $\min(w,1+\epsilon)\hat A$: its gradient is $w\nabla\log\pi\,\hat A$ for $w<1+\epsilon$ and zero above, the same as truncation at $c=1+\epsilon$. For $\hat A<0$ it is $\max(w,1-\epsilon)\hat A$: gradient $w\nabla\log\pi\,\hat A$ for $w>1-\epsilon$ and zero below, whereas truncation keeps the full gradient of every negative-advantage sample however small $w$ is. So PPO differs from V-trace in the negative-advantage branch (it stops pushing down actions already made rare) and in using $1+\epsilon$ rather than $c$ for the positive one.
+\item \lead{(ii)} With one pass per batch PPO reaches $F=278$ at $\ell=4$, between IS-clip2 (361) and IS (174): the two-sided clip helps less than the one-sided cap at $c=2$ here because its positive-side cap of 1.2 is as tight as $c=1$.
+\item \lead{(iii)} Because the clip is centred on $\mu$, a stale batch arrives with a fraction of its samples already outside $[0.8,1.2]$: at $\ell=16$ that fraction is \input{p2_outside} so those samples contribute no gradient when their advantage points away from $\mu$ and the update acts on a shrinking subset of the batch.
+\end{itemize}
+
+\subsection*{Part (e). Full PPO}
+\input{p2e_text}
+
+\lead{Synthesis.} Off-policy data breaks REINFORCE through a feedback loop between the biased gradient and the growing mismatch; importance weights fix the bias at the price of variance, and the variants that work are the ones that bound the variance (a cap at 2, PPO's clip) while giving up a little signal. But the largest lever by far is reuse: ten passes per batch with the clipped objective (full PPO) is worth 2 to 5 times any single-pass estimator at every staleness, because the clip makes extra optimization on the same data safe and the extra optimization matters more than a perfect gradient.
+
+\lead{Rules of thumb.} Measure KL$(\mu\|\pi_\theta)$ at batch arrival: below 0.05 nothing is needed, around 0.1 to 1 cap importance weights at about 2, above a few nats no estimator recovers and the fix is fresher data. Never use uncorrected stale data at a rate above $10^{-5}$. Keep the multi-pass clipped update: it is essential, and more essential as the data gets staler.
